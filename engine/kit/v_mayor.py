@@ -173,7 +173,12 @@ def setup(g):
     globals().update(g)
     global SH
     R,G,C=R_,G_,C_
-    F.lib=F.ctypes.CDLL(os.path.join(HERE,'..','sh','r_hq.so'))
+    hq=os.path.join(HERE,'..','sh','r_hq.so')
+    if not os.path.exists(hq):   # sharper copy of r.c
+        c_=open(os.path.join(HERE,'..','sh','r.c')).read()
+        for a_,b_ in (('SS 1.25f','SS 1.5f'),('W 1350','W 1620'),('H 2400','H 2880'),('SM 2048','SM 3072')): c_=c_.replace('#define '+a_,'#define '+b_)
+        subprocess.run(['gcc','-O3','-march=native','-ffast-math','-shared','-fPIC','-x','c','-','-o',hq,'-lm'],input=c_.encode(),check=True)
+    F.lib=F.ctypes.CDLL(hq)
     F.VOICES.update(n=V({'am_puck':.5,'am_michael':.5},1.1,(1,1,1),1.0),toby=V({'am_puck':1},1.1,(.55,1,.45),1.07),
       man=V({'bm_george':1},1.08,(1,.85,.2),1.0),monday=V({'am_onyx':1},.86,(.55,.75,1),.95,',aecho=0.8:0.6:45:0.18'),
       mum=V({'af_heart':1},1.04,(1,.6,.85),1.0),dad=V({'am_fenrir':1},1.08,(.55,.8,1),.96),finch=V({'bf_emma':1},1.0,(1,.55,.95),1.0))
