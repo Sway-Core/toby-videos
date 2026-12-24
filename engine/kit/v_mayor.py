@@ -1,13 +1,11 @@
-import math, random, subprocess, numpy as np, soundfile as sf, cairocffi as cairo
+import math, random, os, subprocess, numpy as np, soundfile as sf, cairocffi as cairo
 from common import both,face
 HANDMADE=True
-_rng=np.random.default_rng(11)
-_GRAIN=[np.repeat(np.repeat(_rng.normal(0,7,(640,360)).astype(np.int16),3,0),3,1)[:,:,None] for _ in range(6)]
-_yy,_xx=np.mgrid[0:1920,0:1080]
-_VIG=(256-np.clip((((_xx-540)/760)**2+((_yy-960)/1250)**2-.35)*110,0,90)).astype(np.uint16)[:,:,None]
+VIG,FOCUS=.14,1.7   # light vignette, sharper backgrounds
 def grade(buf,n):
-    a=(buf[:,:,:3].astype(np.uint16)*_VIG)>>8
-    buf[:,:,:3]=np.clip(a.astype(np.int16)+_GRAIN[n%6],0,255).astype(np.uint8)
+    "clean grade: gentle contrast and colour, no grain"
+    a=buf[:,:,:3].astype(np.int16); a+=(a-a.mean(axis=2,keepdims=True).astype(np.int16))//8
+    buf[:,:,:3]=np.clip((a.astype(np.int32)-128)*269//256+129,0,255).astype(np.uint8)
 def _words(c,txt,y,col,size,font,rot=0,maxw=940,outline=.2):
     c.select_font_face(font,0,0); c.set_font_size(size); e=c.text_extents(txt)
     if e[2]>maxw: size*=maxw/e[2]; c.set_font_size(size); e=c.text_extents(txt)
@@ -57,12 +55,13 @@ def doodle(kind,x,y,r,label=None,at=.4):
             c.move_to(lx,ly); c.text_path(label); c.set_source_rgb(0,0,0); c.set_line_width(12); c.stroke_preserve(); c.set_source_rgb(1,.93,.2); c.fill()
     return over
 def mix(g):
-    AU,FR,SH,START,SR,FPS=(g[n] for n in ('AU','FR','SH','START','SR','FPS'))
-    N=len(np.concatenate([a[0] for a in AU])); voice=np.zeros(N); mus=np.zeros(N); sfx=np.zeros(N); rng=np.random.default_rng(3)
+    AU,FR,SH,START,SR0,FPS=(g[n] for n in ('AU','FR','SH','START','SR','FPS'))
+    SR=48000
+    N=len(np.concatenate([a[0] for a in AU]))*SR//SR0; voice=np.zeros(N); mus=np.zeros(N); sfx=np.zeros(N); rng=np.random.default_rng(3)
     def put(bus,at,sig,amp=1.0):
         a0=max(0,int(at*SR)); n=min(len(sig),N-a0)
         if n>0: bus[a0:a0+n]+=sig[:n]*amp
-    def lp(x,k): return np.convolve(x,np.ones(k)/k,'same')
+    def lp(x,k): return np.convolve(x,np.ones(2*k)/(2*k),'same')
     def band(x,a,b): return lp(x,a)-lp(x,b)
     def T(d): return np.arange(int(d*SR))/SR
     def env(t,att,dec): return np.minimum(1,t/att)*np.exp(-t*dec)
@@ -94,11 +93,27 @@ def mix(g):
                 if n%4==2: put(mus,at,snare(),.12*amp)
                 put(mus,at,shaker(),.035*amp)
             n+=1
-    # the channel's usual bouncy tune (same notes as kit.py), all the way through
+    # the channel's usual bouncy tune (same notes as kit.py), fuller: bass, chords, bells and soft drums
     beat=.25; y=T(.3); mel=[72,0,76,79,0,76,74,0,71,0,74,77,0,74,72,0]; bass=[48,55,48,55,43,50,43,50]
+    wide=np.zeros((2,N))
+    def mallet(m,d=.45): t=T(d); f=hz(m); return (np.sin(2*np.pi*f*t)+.35*np.sin(2*np.pi*2*f*t)*np.exp(-t*9)+.18*np.sin(2*np.pi*3.99*f*t)*np.exp(-t*25))*env(t,.004,9)*np.minimum(1,(d-t)*30)
+    def warm(m,d): t=T(d); f=hz(m); return sum(np.sin(2*np.pi*f*r*t+p)/(1+3*(r>1.5)) for r,p in ((1,0),(1.004,1),(2,0)))*np.minimum(1,t/.08)*np.minimum(1,(d-t)/.2)
+    def kick(): t=T(.22); return np.sin(2*np.pi*(50+70*np.exp(-t*35))*t)*np.exp(-t*16)*np.minimum(1,t*500)
+    def hat(): t=T(.05); x=rng.standard_normal(len(t)); return (x-lp(x,2))*env(t,.003,90)
+    def clk(): t=T(.14); x=rng.standard_normal(len(t)); return (lp(x,1)-lp(x,8))*env(t,.002,35)
     for q in range(int(N/SR/beat)):
-        if mel[q%16]: put(mus,q*beat,(np.sin(2*np.pi*hz(mel[q%16])*y)+.3*np.sin(6*np.pi*hz(mel[q%16])*y))*np.exp(-y*14)*np.minimum(1,y*300),.055)
-        if q%2==0: put(mus,q*beat,np.sin(2*np.pi*hz(bass[(q//2)%8])*y)*np.exp(-y*9)*np.minimum(1,y*200),.11)
+        at_=q*beat
+        if mel[q%16]:
+            m=mallet(mel[q%16]); put(wide[0],at_,m,.075); put(wide[1],at_+.008,m,.055); put(wide[1],at_,mallet(mel[q%16]+12,.3),.014)
+        if q%2==0: put(mus,at_,mallet(bass[(q//2)%8]-0,.5),.12); put(mus,at_,warm(bass[(q//2)%8]-12,.45),.035)
+        if q%8==0:
+            ch=(60,64,67) if (q//8)%4<2 else (59,62,67)
+            for j,m in enumerate(ch): put(wide[j%2],at_,warm(m,2.0),.010)
+        if q%4==0: put(mus,at_,kick(),.13)
+        if q%4==2: put(mus,at_,clk(),.06)
+        put(wide[q%2],at_+.125,hat(),.022)
+    for d_,g_ in ((.093,.22),(.151,.15),(.227,.09)):   # small room echo
+        k_=int(d_*SR); wide[0][k_:]+=wide[1][:-k_].copy()*g_; wide[1][k_:]+=wide[0][:-k_].copy()*g_
     # sound effects
     def thud(): t=T(.5); return np.sin(2*np.pi*(50+70*np.exp(-t*18))*t)*np.exp(-t*9)+lp(rng.standard_normal(len(t)),12)*np.exp(-t*30)
     def paper(): t=T(.35); x=rng.standard_normal(len(t)); return (x-lp(x,3))*lp((rng.random(len(t))>.985).astype(float),60)*8*np.sin(np.pi*t/.35)
@@ -137,17 +152,20 @@ def mix(g):
     put(sfx,at(10,0)-.02,ding(),.12); put(sfx,at(10,.55),boing(),.2)
     put(sfx,at(9,1)-1.0,womp(),.07)
     put(sfx,at(11,.02),ding(),.14)
-    for i,(a_,seg) in enumerate(AU): put(voice,START[i],a_)
-    e=lp(np.abs(voice),2400); duck=1-.45*np.clip(e*16,0,1)
-    mus*=duck; sfx*=1-.3*np.clip(e*16,0,1)
-    sf.write('voice.wav',voice,SR); sf.write('bed.wav',np.stack([mus*.8+sfx*.9],1),SR)
+    for i,(a_,seg) in enumerate(AU):   # upsample each voice line to 48k without imaging
+        n=len(a_); put(voice,START[i],np.fft.irfft(np.fft.rfft(a_),2*n)*2)
+    e=lp(np.abs(voice),2400); duck=1-.5*np.clip(e*16,0,1)
+    mus*=duck; wide*=duck; sfx*=1-.3*np.clip(e*16,0,1)
+    bed=np.stack([mus+wide[0]+sfx*.9, mus+wide[1]+np.roll(sfx,480)*.85],1)*.8
+    sf.write('voice.wav',voice,SR); sf.write('bed.wav',bed,SR)
     open('list.txt','w').write('\n'.join(f"file 'shots/{i:02}.mp4'" for i in range(len(SH))))
-    fc=("[1:a]highpass=f=90,equalizer=f=220:t=q:w=1:g=-2,equalizer=f=3200:t=q:w=1.2:g=4,highshelf=f=7500:g=2,"
-        "acompressor=threshold=0.1:ratio=3:attack=6:release=120:makeup=1.8,aresample=48000,pan=stereo|c0=c0|c1=c0[v];"
-        "[2:a]aresample=48000,asplit[l][r0];[r0]adelay=13[r];[l][r]join=inputs=2:channel_layout=stereo[b];"
-        "[v][b]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000[a]")
+    fc=("[1:a]highpass=f=85,equalizer=f=220:t=q:w=1:g=-2,equalizer=f=3200:t=q:w=1.1:g=3.5,deesser=i=0.35,highshelf=f=8000:g=2,"
+        "acompressor=threshold=0.1:ratio=3:attack=6:release=120:makeup=1.8,pan=stereo|c0=c0|c1=c0[v];"
+        "[v][2:a]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000[a];"
+        "[0:v]unsharp=5:5:0.45:5:5:0.0[vv]")
     subprocess.run(['ffmpeg','-loglevel','error','-y','-f','concat','-safe','0','-i','list.txt','-i','voice.wav','-i','bed.wav','-filter_complex',fc,
-      '-map','0:v','-map','[a]','-c:v','copy','-c:a','aac','-b:a','192k','-movflags','+faststart','-shortest','/home/claude/out/'+NAME+'.mp4'],check=True)
+      '-map','[vv]','-map','[a]','-c:v','libx264','-preset','slow','-crf','19','-maxrate','8M','-bufsize','16M','-profile:v','high','-pix_fmt','yuv420p',
+      '-c:a','aac','-b:a','256k','-movflags','+faststart','-shortest','/home/claude/out/'+NAME+'.mp4'],check=True)
     print('seconds',START[-1])
 FONT=dict(M="1000111011101011000110001",A="010101111101101",Y="101101010010010",O="111101101101111",R="110101110101101",
  N="1000111001101011001110001",I="111010010010111",S="111100111001111",G="111100101101111",D="110101101101110",U="101101101101111",E="111100110100111")
@@ -155,6 +173,7 @@ def setup(g):
     globals().update(g)
     global SH
     R,G,C=R_,G_,C_
+    F.lib=F.ctypes.CDLL(os.path.join(HERE,'..','sh','r_hq.so'))
     F.VOICES.update(n=V({'am_puck':.5,'am_michael':.5},1.1,(1,1,1),1.0),toby=V({'am_puck':1},1.1,(.55,1,.45),1.07),
       man=V({'bm_george':1},1.08,(1,.85,.2),1.0),monday=V({'am_onyx':1},.86,(.55,.75,1),.95,',aecho=0.8:0.6:45:0.18'),
       mum=V({'af_heart':1},1.04,(1,.6,.85),1.0),dad=V({'am_fenrir':1},1.08,(.55,.8,1),.96),finch=V({'bf_emma':1},1.0,(1,.55,.95),1.0))
@@ -250,7 +269,7 @@ def setup(g):
     Y=dict(set='yard'); N=dict(set='night')
     SH=[
  S('n',"You blink. Once. And now... you're the mayor.",[(0,'crash','toby'),(.55,'wide',(0,0,0,1.0))],
-   dict(toby=[k(0,0,0,'idle','ok'),k(.5,0,0,'idle','ok'),k(.65,0,0,'panic','scared',hop=.6),k(1,0,0,'panic','scared')],man=still(-1.7,.5,'cheer','happy'),mum=still(1.7,.5,'cheer','happy')),"YOU'RE MAYOR",G,fx=[(0,'ding'),(.55,'boom')],props=both(square,sash(),confetti,bulbs),**Y),
+   dict(toby=[k(0,0,0,'idle','ok'),k(.5,0,0,'idle','ok'),k(.65,0,0,'panic','scared',hop=.6),k(1,0,0,'panic','scared')],man=still(-1.7,.5,'cheer','happy'),mum=still(1.7,.5,'cheer','happy')),"YOU'RE MAYOR",G,fx=[(0,'ding'),(.55,'boom')],props=both(square,sash(),confetti),**Y),
  S('man',"Lovely. Sign here, here, and here, your honour.",[(0,'wide',(0,0,0,1.0)),(.5,'close','man')],
    dict(man=still(-1.3,.2,'reach','happy',yaw=-.6),toby=still(.6,0,'idle','scared',yaw=.6)),"SIGN HERE",C,fx=[(0,'thud'),(.35,'thud'),(.7,'thud')],props=both(office,sash()),rate=1.08),
  S('toby',"Wait, wait, wait. What did I just sign?!",[(0,'crash','toby'),(.55,'low','toby')],

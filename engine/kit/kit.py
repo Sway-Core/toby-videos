@@ -153,7 +153,7 @@ def render(i,kf,buf):
     else:
         m.chunks.append(F.STADIUM)
         lk=dict(sun=(-.45,.75,-.5),sc=(1.05,.9,.74),top=(.2,.4,.8),low=(1,.7,.5),amb=(.55,.52,.66),fog=(.7,.55,.6),aur=0,stars=0)
-    Pm=np.array([*eye,*at,foc,*lk['sun'],*lk['sc'],*lk['top'],*lk['low'],*lk['amb'],*lk['fog'],0,t,0,0,0,0,0,0,lk['aur'],lk['stars'],.22,math.dist(eye,at),0,0,3],np.float32)
+    Pm=np.array([*eye,*at,foc,*lk['sun'],*lk['sc'],*lk['top'],*lk['low'],*lk['amb'],*lk['fog'],0,t,0,0,0,0,0,0,lk['aur'],lk['stars'],getattr(script,'VIG',.22),math.dist(eye,at)*getattr(script,'FOCUS',1),0,0,3],np.float32)
     vv=m.data(); pa=np.array(parts if parts else [(0,-9,0,.01,0,0,0,0)],np.float32)
     fp=lambda a:a.ctypes.data_as(F.ctypes.c_void_p)
     F.lib.render(fp(Pm),fp(vv),len(vv)//3,fp(pa),len(pa),fp(buf))
@@ -179,9 +179,10 @@ def main():
         for a in sys.argv[3:]:
             i,u=a.split(':'); i=int(i); fr(i,int(float(u)*(FR[i]-1))); surf.write_to_png(f'st_{i:02}_{u}.png')
     elif mode=='shot':
+        hand=getattr(script,'HANDMADE',False)
         i=int(sys.argv[3]); os.makedirs('shots',exist_ok=True); out=f'shots/{i:02}.mp4'
         if os.path.exists(out): return
-        q=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','bgra','-s',f'{W}x{H}','-r','30','-i','-','-c:v','libx264','-preset','veryfast','-crf','23','-pix_fmt','yuv420p','-threads','1',f'shots/tmp{i:02}.mp4'],stdin=subprocess.PIPE)
+        q=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','bgra','-s',f'{W}x{H}','-r','30','-i','-','-c:v','libx264','-preset','fast' if hand else 'veryfast','-crf','15' if hand else '23','-pix_fmt','yuv420p','-threads','1',f'shots/tmp{i:02}.mp4'],stdin=subprocess.PIPE)
         for kf in range(FR[i]): fr(i,kf); q.stdin.write(buf.tobytes())
         q.stdin.close(); assert q.wait()==0; os.replace(f'shots/tmp{i:02}.mp4',out)
     elif mode=='mix': script.mix(globals()) if hasattr(script,'mix') else mix()
