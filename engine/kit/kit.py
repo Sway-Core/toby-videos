@@ -54,7 +54,8 @@ from kokoro_onnx import Kokoro
 tts=[Kokoro('../../kokoro-v1.0.onnx','../../voices-v1.0.bin')]; os.makedirs('tts',exist_ok=True)
 FR=[];AU=[]
 for sh in SH:
-    a,seg=F.say(tts,sh); a=np.array(a,np.float32); f=int(SR*.012); a[:f]*=np.linspace(0,1,f); a[-f:]*=np.linspace(1,0,f)
+    v0=F.VOICES[sh['who']]; F.VOICES[sh['who']]=(v0[0],v0[1]*sh.get('rate',1),v0[2],v0[3]*sh.get('pit',1),v0[4]+sh.get('afx',''))
+    a,seg=F.say(tts,sh); F.VOICES[sh['who']]=v0; a=np.array(a,np.float32); f=int(SR*.012); a[:f]*=np.linspace(0,1,f); a[-f:]*=np.linspace(1,0,f)
     a*=.09/max(.02,np.sqrt(np.mean(a[np.abs(a)>.01]**2)))
     n=math.ceil((len(a)/SR+sh['hold'])*FPS); FR.append(n); AU.append((np.pad(a,(0,n*SR//FPS-len(a))),seg))
 START=np.cumsum([0]+FR)/FPS
@@ -137,6 +138,8 @@ def render(i,kf,buf):
     r=random.Random(int(t*FPS)); shk=.012
     for a0,kd in sh['fx']:
         if kd in('boom','thud','gavel') and 0<=sec-a0*n/FPS<.28: shk=.13
+    if getattr(script,'HANDMADE',False):
+        eye=(eye[0]+.035*math.sin(t*2.3)+.018*math.sin(t*5.7),eye[1]+.028*math.sin(t*1.9+1)+.012*math.sin(t*6.3),eye[2]); shk=shk if shk>.05 else .004
     eye=(eye[0]+r.uniform(-shk,shk),max(.3,eye[1]+r.uniform(-shk,shk)),eye[2])
     if sh['set']=='home':
         m.chunks.append(HOME)
@@ -162,9 +165,13 @@ def main():
     mode=sys.argv[2]
     buf=np.zeros((H,W,4),np.uint8); surf=cairo.ImageSurface.create_for_data(memoryview(buf.reshape(-1)),cairo.FORMAT_ARGB32,W,H)
     def fr(i,kf):
-        render(i,kf,buf); surf.mark_dirty(); sh=SH[i]; sec=kf/FPS
-        F.captions(surf,dict(who=sh['who']),kf,AU[i][1])
-        if sh['pop']: text(surf,sh['pop'],220,sh['col'],125,1+.55*max(0,1-sec/.14))
+        hand=getattr(script,'HANDMADE',False)
+        render(i,kf-kf%2 if hand else kf,buf)
+        if hand: script.grade(buf,i*997+kf//2)
+        surf.mark_dirty(); sh=SH[i]; sec=kf/FPS
+        if hand: script.captions(surf,sh,sec,AU[i][1])
+        else: F.captions(surf,dict(who=sh['who']),kf,AU[i][1])
+        if sh['pop'] and not hand: text(surf,sh['pop'],220,sh['col'],125,1+.55*max(0,1-sec/.14))
         if sh.get('tag'): text(surf,sh['tag'],400,(.4,1,.45),95,1+.3*max(0,1-sec/.2),.07)
         if sh.get('over'): sh['over'](surf,sec,kf/max(1,FR[i]-1)); surf.flush()
         if sh.get('nxt') and sec>.8: text(surf,sh['nxt'],330,(1,.85,.2),90)
@@ -177,7 +184,7 @@ def main():
         q=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','bgra','-s',f'{W}x{H}','-r','30','-i','-','-c:v','libx264','-preset','veryfast','-crf','23','-pix_fmt','yuv420p','-threads','1',f'shots/tmp{i:02}.mp4'],stdin=subprocess.PIPE)
         for kf in range(FR[i]): fr(i,kf); q.stdin.write(buf.tobytes())
         q.stdin.close(); assert q.wait()==0; os.replace(f'shots/tmp{i:02}.mp4',out)
-    elif mode=='mix': mix()
+    elif mode=='mix': script.mix(globals()) if hasattr(script,'mix') else mix()
     elif mode=='count': print(len(SH), round(float(START[-1]),1))
 def mix():
     voice=np.concatenate([a[0] for a in AU]); N=len(voice); mus=np.zeros(N,np.float32); rng=np.random.default_rng(2)
