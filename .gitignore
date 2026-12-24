@@ -1,0 +1,6 @@
+engine/*.onnx
+engine/*.bin
+engine/sh/r.so
+engine/sh/tts/
+engine/kit/*/
+__pycache__/
