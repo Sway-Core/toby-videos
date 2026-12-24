@@ -50,6 +50,7 @@ def yard():
 YARD=yard()
 script=importlib.import_module('v_'+VID); script.setup(globals()) if hasattr(script,'setup') else None
 SH=script.SH
+FPS=getattr(script,'FRAMERATE',FPS)
 from kokoro_onnx import Kokoro
 tts=[Kokoro('../../kokoro-v1.0.onnx','../../voices-v1.0.bin')]; os.makedirs('tts',exist_ok=True)
 FR=[];AU=[]
@@ -139,7 +140,7 @@ def render(i,kf,buf):
     for a0,kd in sh['fx']:
         if kd in('boom','thud','gavel') and 0<=sec-a0*n/FPS<.28: shk=.13
     if getattr(script,'HANDMADE',False):
-        eye=(eye[0]+.035*math.sin(t*2.3)+.018*math.sin(t*5.7),eye[1]+.028*math.sin(t*1.9+1)+.012*math.sin(t*6.3),eye[2]); shk=shk if shk>.05 else .004
+        shk=.04 if shk>.05 else 0   # steady camera, small kick on impacts only
     eye=(eye[0]+r.uniform(-shk,shk),max(.3,eye[1]+r.uniform(-shk,shk)),eye[2])
     if sh['set']=='home':
         m.chunks.append(HOME)
@@ -182,7 +183,7 @@ def main():
         hand=getattr(script,'HANDMADE',False)
         i=int(sys.argv[3]); os.makedirs('shots',exist_ok=True); out=f'shots/{i:02}.mp4'
         if os.path.exists(out): return
-        q=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','bgra','-s',f'{W}x{H}','-r','30','-i','-','-c:v','libx264','-preset','fast' if hand else 'veryfast','-crf','15' if hand else '23','-pix_fmt','yuv420p','-threads','1',f'shots/tmp{i:02}.mp4'],stdin=subprocess.PIPE)
+        q=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','bgra','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-preset','fast' if hand else 'veryfast','-crf','15' if hand else '23','-pix_fmt','yuv420p','-threads','1',f'shots/tmp{i:02}.mp4'],stdin=subprocess.PIPE)
         for kf in range(FR[i]): fr(i,kf); q.stdin.write(buf.tobytes())
         q.stdin.close(); assert q.wait()==0; os.replace(f'shots/tmp{i:02}.mp4',out)
     elif mode=='mix': script.mix(globals()) if hasattr(script,'mix') else mix()

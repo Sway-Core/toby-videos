@@ -1,6 +1,7 @@
-import math, random, os, subprocess, numpy as np, soundfile as sf, cairocffi as cairo
+import math, random, os, re, subprocess, numpy as np, soundfile as sf, cairocffi as cairo
 from common import both,face
 HANDMADE=True
+FRAMERATE=60
 VIG,FOCUS=.14,1.7   # light vignette, sharper backgrounds
 def grade(buf,n):
     "clean grade: gentle contrast and colour, no grain"
@@ -38,7 +39,7 @@ def doodle(kind,x,y,r,label=None,at=.4):
     "marker scribble that draws itself on, and jitters like a hand drawing"
     def over(surf,sec,u):
         if sec<at: return
-        c=cairo.Context(surf); g=min(1,(sec-at)/.35); q=random.Random(int(sec*8))
+        c=cairo.Context(surf); g=min(1,(sec-at)/.35); q=random.Random(7)
         c.set_source_rgb(1,.93,.2); c.set_line_width(13); c.set_line_cap(1); c.set_line_join(1)
         if kind=='circle':
             pts=[(x+math.cos(a)*r*(1+.04*q.random()),y+math.sin(a)*r*.8*(1+.05*q.random())) for a in [-2+i*.22 for i in range(int(32*g)+2)]]
@@ -154,17 +155,17 @@ def mix(g):
     put(sfx,at(11,.02),ding(),.14)
     for i,(a_,seg) in enumerate(AU):   # upsample each voice line to 48k without imaging
         n=len(a_); put(voice,START[i],np.fft.irfft(np.fft.rfft(a_),2*n)*2)
-    e=lp(np.abs(voice),2400); duck=1-.5*np.clip(e*16,0,1)
+    e=lp(np.abs(voice),2400); duck=1-.66*np.clip(e*16,0,1)
     mus*=duck; wide*=duck; sfx*=1-.3*np.clip(e*16,0,1)
     bed=np.stack([mus+wide[0]+sfx*.9, mus+wide[1]+np.roll(sfx,480)*.85],1)*.8
     sf.write('voice.wav',voice,SR); sf.write('bed.wav',bed,SR)
     open('list.txt','w').write('\n'.join(f"file 'shots/{i:02}.mp4'" for i in range(len(SH))))
-    fc=("[1:a]highpass=f=85,equalizer=f=220:t=q:w=1:g=-2,equalizer=f=3200:t=q:w=1.1:g=3.5,deesser=i=0.35,highshelf=f=8000:g=2,"
-        "acompressor=threshold=0.1:ratio=3:attack=6:release=120:makeup=1.8,pan=stereo|c0=c0|c1=c0[v];"
-        "[v][2:a]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000[a];"
-        "[0:v]unsharp=5:5:0.45:5:5:0.0[vv]")
-    subprocess.run(['ffmpeg','-loglevel','error','-y','-f','concat','-safe','0','-i','list.txt','-i','voice.wav','-i','bed.wav','-filter_complex',fc,
-      '-map','[vv]','-map','[a]','-c:v','libx264','-preset','slow','-crf','19','-maxrate','8M','-bufsize','16M','-profile:v','high','-pix_fmt','yuv420p',
+    sf.write('mix.wav',(voice[:,None]+bed).astype(np.float32),SR,subtype='FLOAT')
+    m_=subprocess.run(['ffmpeg','-hide_banner','-i','mix.wav','-af','ebur128','-f','null','-'],capture_output=True,text=True).stderr
+    gain=-14-float(re.findall(r'I:\s+(-?[\d.]+) LUFS',m_)[-1])   # one fixed gain, no pumping
+    fc=f"[1:a]volume={gain:.2f}dB,alimiter=limit=0.84:level=false:attack=4:release=80[a];[0:v]unsharp=5:5:0.35:5:5:0.0[vv]"
+    subprocess.run(['ffmpeg','-loglevel','error','-y','-f','concat','-safe','0','-i','list.txt','-i','mix.wav','-filter_complex',fc,
+      '-map','[vv]','-map','[a]','-c:v','libx264','-preset','slow','-crf','19','-maxrate','8M','-bufsize','16M','-profile:v','high','-level','4.2','-pix_fmt','yuv420p',
       '-c:a','aac','-b:a','256k','-movflags','+faststart','-shortest','/home/claude/out/'+NAME+'.mp4'],check=True)
     print('seconds',START[-1])
 FONT=dict(M="1000111011101011000110001",A="010101111101101",Y="101101010010010",O="111101101101111",R="110101110101101",
@@ -173,15 +174,9 @@ def setup(g):
     globals().update(g)
     global SH
     R,G,C=R_,G_,C_
-    hq=os.path.join(HERE,'..','sh','r_hq.so')
-    if not os.path.exists(hq):   # sharper copy of r.c
-        c_=open(os.path.join(HERE,'..','sh','r.c')).read()
-        for a_,b_ in (('SS 1.25f','SS 1.5f'),('W 1350','W 1620'),('H 2400','H 2880'),('SM 2048','SM 3072')): c_=c_.replace('#define '+a_,'#define '+b_)
-        subprocess.run(['gcc','-O3','-march=native','-ffast-math','-shared','-fPIC','-x','c','-','-o',hq,'-lm'],input=c_.encode(),check=True)
-    F.lib=F.ctypes.CDLL(hq)
-    F.VOICES.update(n=V({'am_puck':.5,'am_michael':.5},1.1,(1,1,1),1.0),toby=V({'am_puck':1},1.1,(.55,1,.45),1.07),
-      man=V({'bm_george':1},1.08,(1,.85,.2),1.0),monday=V({'am_onyx':1},.86,(.55,.75,1),.95,',aecho=0.8:0.6:45:0.18'),
-      mum=V({'af_heart':1},1.04,(1,.6,.85),1.0),dad=V({'am_fenrir':1},1.08,(.55,.8,1),.96),finch=V({'bf_emma':1},1.0,(1,.55,.95),1.0))
+    def nat(voice,speed,col): return ({voice:1},speed,col,1.0,'highpass=f=70')
+    F.VOICES.update(n=nat('af_heart',1.08,(1,1,1)),toby=nat('am_michael',1.08,(.55,1,.45)),man=nat('bm_george',1.05,(1,.85,.2)),
+      monday=nat('am_fenrir',.9,(.55,.75,1)),mum=nat('af_bella',1.05,(1,.6,.85)),dad=nat('am_puck',1.08,(.55,.8,1)),finch=nat('bf_emma',1.02,(1,.55,.95)))
     def word(c,txt,x,y,z,s,col,e=.3):
         ws=[len(FONT[ch])//5 for ch in txt]; cx=x-(sum(ws)+len(ws)-1)*s/2
         for ch,n in zip(txt,ws):
@@ -273,28 +268,28 @@ def setup(g):
             if q<.18: c((.3,.3,.05),(-2.4+i*1.2,1.2+(i%2)*.7,-.9+(i%3)*.2),rgb(255,255,255),1)
     Y=dict(set='yard'); N=dict(set='night')
     SH=[
- S('n',"You blink. Once. And now... you're the mayor.",[(0,'crash','toby'),(.55,'wide',(0,0,0,1.0))],
+ S('n',"You blink once, and now you're the mayor.",[(0,'crash','toby'),(.55,'wide',(0,0,0,1.0))],
    dict(toby=[k(0,0,0,'idle','ok'),k(.5,0,0,'idle','ok'),k(.65,0,0,'panic','scared',hop=.6),k(1,0,0,'panic','scared')],man=still(-1.7,.5,'cheer','happy'),mum=still(1.7,.5,'cheer','happy')),"YOU'RE MAYOR",G,fx=[(0,'ding'),(.55,'boom')],props=both(square,sash(),confetti),**Y),
  S('man',"Lovely. Sign here, here, and here, your honour.",[(0,'wide',(0,0,0,1.0)),(.5,'close','man')],
-   dict(man=still(-1.3,.2,'reach','happy',yaw=-.6),toby=still(.6,0,'idle','scared',yaw=.6)),"SIGN HERE",C,fx=[(0,'thud'),(.35,'thud'),(.7,'thud')],props=both(office,sash()),rate=1.08),
- S('toby',"Wait, wait, wait. What did I just sign?!",[(0,'crash','toby'),(.55,'low','toby')],
-   dict(toby=still(0,0,'point','scared'),man=still(-1.8,.6,'idle','happy')),"WHAT DID I SIGN?",R,fx=[(0,'squeak')],props=both(office,sash()),rate=1.12,pit=1.04,over=doodle('arrow',420,760,230,'oh no',.5)),
+   dict(man=still(-1.3,.2,'reach','happy',yaw=-.6),toby=still(.6,0,'idle','scared',yaw=.6)),"SIGN HERE",C,fx=[(0,'thud'),(.35,'thud'),(.7,'thud')],props=both(office,sash())),
+ S('toby',"Wait. What did I just sign?",[(0,'crash','toby'),(.55,'low','toby')],
+   dict(toby=still(0,0,'point','scared'),man=still(-1.8,.6,'idle','happy')),"WHAT DID I SIGN?",R,fx=[(0,'squeak')],props=both(office,sash()),over=doodle('arrow',420,760,230,'oh no',.5)),
  S('n',"Your very first law? Mondays are now illegal.",[(0,'wide',(0,.2,1,1.0)),(.55,'push',(.6,.3,1.2,1.0))],
    dict(toby=still(-1.0,0,'cheer','happy')),"NO MONDAYS",R,fx=[(.45,'gavel')],props=both(office,sash(),calendar(crossed=True)),hold=.5,over=doodle('circle',700,700,250,at=1.6)),
  S('n',"The town goes wild! Your mum names a sandwich after you.",[(0,'crane',(0,0,0,1.0)),(.5,'crash','mum')],
    dict(toby=still(-.2,.6,'wave','happy'),mum=still(-1.5,-.1,'cheer','happy'),dad=still(1.5,0,'cheer','happy'),gran=still(2.7,.5,'cheer','happy')),"HERO",G,fx=[(0,'cash'),(.5,'ding')],
    props=both(square,sash(),confetti,lambda c,u,t,pos:[c((.5,h,.26),(-1.5,y,-.55),rgb(*col),.15) for h,y,col in ((.09,1.0,(225,170,95)),(.05,1.07,(110,190,80)),(.05,1.12,(235,90,90)),(.09,1.19,(225,170,95)))]),**Y),
- S('n',"Then Monday goes missing. Like... actually missing.",[(0,'push',(.6,.3,1.2,1.0)),(.5,'crash',(.9,.45,1.4,1.0))],
-   dict(toby=still(-1.2,0,'idle','scared',yaw=-.6)),"MONDAY IS GONE",R,fx=[(0,'riser'),(.5,'boom')],props=both(office,sash(),calendar(gone=True)),hold=.5,rate=.95,over=doodle('arrow',330,640,220,'gone.',1.2)),
- S('finch',"Sir... Monday didn't come home last night.",[(0,'side','finch'),(.55,'wide',(0,0,0,1.0))],
+ S('n',"Then Monday goes missing. Actually missing.",[(0,'push',(.6,.3,1.2,1.0)),(.5,'crash',(.9,.45,1.4,1.0))],
+   dict(toby=still(-1.2,0,'idle','scared',yaw=-.6)),"MONDAY IS GONE",R,fx=[(0,'riser'),(.5,'boom')],props=both(office,sash(),calendar(gone=True)),hold=.5,over=doodle('arrow',330,640,220,'gone.',1.2)),
+ S('finch',"Sir, Monday didn't come home last night.",[(0,'side','finch'),(.55,'wide',(0,0,0,1.0))],
    dict(finch=still(-.4,0,'talk','sad'),toby=still(-1.9,.5,'idle','scared',yaw=-.6)),"MISSING",C,fx=[(.55,'thud')],props=both(office,sash(),missing)),
- S('dad',"It has been Sunday for NINE days. I cannot cook another roast!",[(0,'wide',(0,0,0,1.0)),(.55,'crash','dad')],
-   dict(dad=still(-.4,.2,'panic','angry'),mum=still(1.5,.3,'idle','sad',yaw=.5),toby=still(-1.9,.3,'idle','scared',yaw=-.6)),"SUNDAY #9",R,fx=[(.55,'scream')],props=both(roast,sash()),rate=1.1),
+ S('dad',"It's been Sunday for nine days. I can't cook another roast!",[(0,'wide',(0,0,0,1.0)),(.55,'crash','dad')],
+   dict(dad=still(-.4,.2,'panic','angry'),mum=still(1.5,.3,'idle','sad',yaw=.5),toby=still(-1.9,.3,'idle','scared',yaw=-.6)),"SUNDAY #9",R,fx=[(.55,'scream')],props=both(roast,sash())),
  S('n',"You find Monday, crying behind the bins.",[(0,'wide',(0,0,0,1.0)),(.55,'push',(.5,0,0,1.0))],
    dict(toby=[k(0,-3.2,-.2,'walk','ok'),k(.6,-1.0,-.1,'idle','scared',yaw=-1),k(1,-1.0,-.1,'idle','scared',yaw=-1)]),"FOUND HIM",C,fx=[(.55,'squeak')],props=both(bins,sash(),monday()),**N,over=doodle('arrow',360,720,230,'him',1.4)),
- S('monday',"Nobody... has ever... been happy to see me.",[(0,'crash',(.5,-.1,0,1.0)),(.55,'push',(.5,-.1,0,1.0))],
-   dict(toby=still(-1.3,-.1,'idle','sad',yaw=-1)),"POOR MONDAY",C,props=both(bins,sash(),monday(talk=True)),hold=.7,**N,rate=.92),
- S('toby',"Okay, okay. You can come back. But only on Tuesdays.",[(0,'side','toby'),(.55,'wide',(0,0,0,1.0))],
+ S('monday',"Nobody has ever been happy to see me.",[(0,'crash',(.5,-.1,0,1.0)),(.55,'push',(.5,-.1,0,1.0))],
+   dict(toby=still(-1.3,-.1,'idle','sad',yaw=-1)),"POOR MONDAY",C,props=both(bins,sash(),monday(talk=True)),hold=.7,**N),
+ S('toby',"Okay. You can come back, but only on Tuesdays.",[(0,'side','toby'),(.55,'wide',(0,0,0,1.0))],
    dict(toby=still(-.9,0,'point','happy',yaw=-.5)),"DEAL",G,fx=[(.55,'boing')],props=both(bins,sash(),monday(x=.8,mood='happy',walk=True),confetti),hold=.5,**N),
  S('n',"Send this to someone who hates Mondays.",[(0,'wide',(0,0,0,1.0)),(.5,'push',(0,0,0,1.0))],
    dict(toby=still(-.9,0,'wave','happy'),mum=still(-2.3,.6,'cheer','happy'),dad=still(2.2,.6,'cheer','happy')),None,props=both(square,sash(),monday(x=.6,mood='happy',walk=True),confetti),hold=1.2,nxt="FOLLOW FOR MORE",**Y),
