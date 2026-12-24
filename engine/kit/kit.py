@@ -112,7 +112,6 @@ def camera(kind,p,v):
     elif kind=='side': eye,at=(x+4.6-1.6*e,1.8,z-4.2+.8*e),(x,max(.9,hy*.75),z)
     elif kind=='crash': eye,at,f=(x+.5,hy+.25,z-5.6),(x,hy-.15,z),1500+900*q+220*e
     return eye,at,f
-CAM={}
 def render(i,kf,buf):
     sh=SH[i]; n=FR[i]; u=kf/max(1,n-1); t=float(START[i])+kf/FPS; sec=kf/FPS
     a=AU[i][0]; j=int(sec*SR); w=a[j:j+800]; F.TALK.clear()
@@ -124,13 +123,6 @@ def render(i,kf,buf):
         if sh.get('lap') and name!='toby' and any(kk.get('y')==SEAT for kk in keys):
             g=min(1,max(0,y/SEAT)); x+=.4*g; z-=.23*g
         sq=0
-        if getattr(script,'HANDMADE',False) and pose not in('sit','lie'):
-            talking=sh['who']==name and F.TALK.get(name,0)>.06
-            if talking:
-                if pose=='idle': pose='talk'
-                y+=abs(math.sin(t*10.5))*.085*F.TALK[name]
-            y+=.22*abs(math.sin(math.pi*min(1,sec/.28)))*(1 if u<.3 and mood in('happy','scared','angry') else 0)
-            yaw+=math.sin(t*2.4+len(name))*.09
         F.character(m,name,x+sq,z,t,pose,mood,yaw,y,len(name)*1.9,False,0); pos[name]=(x,y,z,s)
         if pose=='run':
             for q_ in range(10):
@@ -143,11 +135,6 @@ def render(i,kf,buf):
         if o: m.chunks.append(np.concatenate(o))
     cuts=sh['cuts']; q=max(c for c in range(len(cuts)) if cuts[c][0]<=u+1e-9); u0,kind,tg=cuts[q]; u1=cuts[q+1][0] if q+1<len(cuts) else 1
     eye,at,foc=camera(kind,pos[tg] if isinstance(tg,str) else tg,(u-u0)/max(.01,u1-u0))
-    if getattr(script,'HANDMADE',False):
-        foc*=1+.13*max(0,1-sec/.22)
-        for a0,kd in sh['fx']:
-            d_=sec-a0*n/FPS
-            if kd in('boom','thud','gavel','scream') and 0<=d_<.45: foc*=1+.17*min(1,d_/.06)*min(1,(.45-d_)/.12)
     r=random.Random(int(t*FPS)); shk=.012
     for a0,kd in sh['fx']:
         if kd in('boom','thud','gavel') and 0<=sec-a0*n/FPS<.28: shk=.13
@@ -167,7 +154,6 @@ def render(i,kf,buf):
         m.chunks.append(F.STADIUM)
         lk=dict(sun=(-.45,.75,-.5),sc=(1.05,.9,.74),top=(.2,.4,.8),low=(1,.7,.5),amb=(.55,.52,.66),fog=(.7,.55,.6),aur=0,stars=0)
     Pm=np.array([*eye,*at,foc,*lk['sun'],*lk['sc'],*lk['top'],*lk['low'],*lk['amb'],*lk['fog'],0,t,0,0,0,0,0,0,lk['aur'],lk['stars'],.22,math.dist(eye,at),0,0,3],np.float32)
-    CAM.update(eye=np.array(eye,float),at=np.array(at,float),foc=foc,pos=pos)
     vv=m.data(); pa=np.array(parts if parts else [(0,-9,0,.01,0,0,0,0)],np.float32)
     fp=lambda a:a.ctypes.data_as(F.ctypes.c_void_p)
     F.lib.render(fp(Pm),fp(vv),len(vv)//3,fp(pa),len(pa),fp(buf))
@@ -180,10 +166,10 @@ def main():
     buf=np.zeros((H,W,4),np.uint8); surf=cairo.ImageSurface.create_for_data(memoryview(buf.reshape(-1)),cairo.FORMAT_ARGB32,W,H)
     def fr(i,kf):
         hand=getattr(script,'HANDMADE',False)
-        render(i,kf,buf)
-        if hand: script.grade(buf,i*997+kf)
+        render(i,kf-kf%2 if hand else kf,buf)
+        if hand: script.grade(buf,i*997+kf//2)
         surf.mark_dirty(); sh=SH[i]; sec=kf/FPS
-        if hand: script.hud(surf,CAM,i,sh,sec,FR[i]/FPS); script.captions(surf,sh,sec,AU[i][1])
+        if hand: script.captions(surf,sh,sec,AU[i][1])
         else: F.captions(surf,dict(who=sh['who']),kf,AU[i][1])
         if sh['pop'] and not hand: text(surf,sh['pop'],220,sh['col'],125,1+.55*max(0,1-sec/.14))
         if sh.get('tag'): text(surf,sh['tag'],400,(.4,1,.45),95,1+.3*max(0,1-sec/.2),.07)

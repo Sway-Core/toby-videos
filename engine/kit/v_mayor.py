@@ -7,38 +7,7 @@ _yy,_xx=np.mgrid[0:1920,0:1080]
 _VIG=(256-np.clip((((_xx-540)/760)**2+((_yy-960)/1250)**2-.35)*110,0,90)).astype(np.uint16)[:,:,None]
 def grade(buf,n):
     a=(buf[:,:,:3].astype(np.uint16)*_VIG)>>8
-    a=a.astype(np.int16); a+=(a-a.mean(axis=2,keepdims=True).astype(np.int16))//6   # punchier colour
-    buf[:,:,:3]=np.clip(a,0,255).astype(np.uint8)
-NAMES=dict(toby='Mayor Toby',mum='Mum',dad='Dad',man='Clerk',finch='Ms Finch',gran='Gran')
-def _box(c,x,y,w,h,r):
-    c.new_sub_path()
-    for cx,cy,a in ((x+w-r,y+r,-1.571),(x+w-r,y+h-r,0),(x+r,y+h-r,1.571),(x+r,y+r,3.1416)): c.arc(cx,cy,r,a,a+1.571)
-    c.close_path()
-def _project(cam,p):
-    E=cam['eye']; F_=cam['at']-E; F_/=np.linalg.norm(F_); R=np.cross((0,1,0),F_); R/=np.linalg.norm(R); U=np.cross(F_,R)
-    d=np.array(p)-E; z=d@F_
-    return None if z<.5 else (540+cam['foc']*(d@R)/z, 1920*.46-cam['foc']*(d@U)/z)
-def hud(surf,cam,i,sh,sec,dur):
-    "game-style overlay: name tags over heads, quest banners, white flash on big hits"
-    c=cairo.Context(surf)
-    for name,(x,y,z,s) in cam['pos'].items():
-        q=_project(cam,(x,y+2.45*s,z))
-        if not q or not(90<q[0]<990 and 370<q[1]<1300): continue
-        c.select_font_face("Poppins",0,1); c.set_font_size(34); txt=NAMES.get(name,name); e=c.text_extents(txt)
-        _box(c,q[0]-e[2]/2-16,q[1]-42,e[2]+32,48,12); c.set_source_rgba(0,0,0,.5); c.fill()
-        c.move_to(q[0]-e[2]/2-e[0],q[1]-7); c.set_source_rgb(1,1,1); c.show_text(txt)
-    quest={0:('ACHIEVEMENT','Became Mayor'),3:('NEW LAW','Mondays are banned'),5:('NEW QUEST','Find Monday'),8:('QUEST UPDATE','Monday found'),10:('QUEST COMPLETE','Monday is back (Tuesdays)')}.get(i)
-    if quest and sec>.55:
-        k_=min(1,(sec-.55)/.22); x=1080-k_*(2-k_)*700
-        _box(c,x,1250,720,132,22); c.set_source_rgba(.07,.08,.12,.88); c.fill()
-        _box(c,x+18,1268,96,96,18); c.set_source_rgb(1,.8,.15); c.fill()
-        c.move_to(x+40,1317); c.line_to(x+60,1339); c.line_to(x+94,1293); c.set_source_rgb(.07,.08,.12); c.set_line_width(14); c.stroke()
-        c.select_font_face("Poppins",0,1); c.set_font_size(30); c.set_source_rgb(1,.8,.15); c.move_to(x+138,1302); c.show_text(quest[0])
-        c.set_font_size(38); c.set_source_rgb(1,1,1); c.move_to(x+138,1354); c.show_text(quest[1])
-    for a0,kd in sh['fx']:
-        d=sec-a0*dur
-        if kd in('boom','gavel') and 0<=d<.16: c.set_source_rgba(1,1,1,.8*(1-d/.16)); c.paint()
-    surf.flush()
+    buf[:,:,:3]=np.clip(a.astype(np.int16)+_GRAIN[n%6],0,255).astype(np.uint8)
 def _words(c,txt,y,col,size,font,rot=0,maxw=940,outline=.2):
     c.select_font_face(font,0,0); c.set_font_size(size); e=c.text_extents(txt)
     if e[2]>maxw: size*=maxw/e[2]; c.set_font_size(size); e=c.text_extents(txt)
@@ -186,13 +155,6 @@ def setup(g):
     globals().update(g)
     global SH
     R,G,C=R_,G_,C_
-    def studs(base,x0,x1,z0,z1,y,col):
-        o=[]; q=random.Random(2)
-        for ix in range(int((x1-x0)/.5)+1):
-            for iz in range(int((z1-z0)/.5)+1):
-                F.cube(o,(.24,.06,.24),(x0+ix*.5,y,z0+iz*.5),rgb(*col)*q.uniform(.94,1.06))
-        return np.concatenate([base]+o)
-    g['YARD']=studs(g['YARD'],-6,6,-4,4.5,.02,(108,192,86))
     F.VOICES.update(n=V({'am_puck':.5,'am_michael':.5},1.1,(1,1,1),1.0),toby=V({'am_puck':1},1.1,(.55,1,.45),1.07),
       man=V({'bm_george':1},1.08,(1,.85,.2),1.0),monday=V({'am_onyx':1},.86,(.55,.75,1),.95,',aecho=0.8:0.6:45:0.18'),
       mum=V({'af_heart':1},1.04,(1,.6,.85),1.0),dad=V({'am_fenrir':1},1.08,(.55,.8,1),.96),finch=V({'bf_emma':1},1.0,(1,.55,.95),1.0))
