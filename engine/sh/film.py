@@ -113,6 +113,7 @@ def character(m,who,x,z,t,pose='skate',mood='ok',yaw=0,y=0,ph=0,scarf=True,pack=
     m.box(Hd,(.56,.54,.52),(0,.29,0),SKIN,.17)
     f=-.262
     eh=.13 if mood=='scared' else (.035 if mood=='happy' else .095)
+    if mood!='happy' and (t*.9+ph*.37)%2.7<.12: eh=.016   # blink
     for side in (-1,1):
         ex=side*.115
         m.box(Hd,(.11,eh,.02),(ex,.33,f),WHITE,.008,emis=0)
