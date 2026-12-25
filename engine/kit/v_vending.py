@@ -40,7 +40,7 @@ def setup(g):
                 c((.22,.07,.22),(-.9+(i%4)*.24+math.sin(i)*.04,.08+(i//4)*.08,-.8),rgb(255,205,60),.4)
         return p
     def sofa(c,u,t,pos):
-        gone=max(0,u-.55)*14
+        gone=pos['dad'][0]  # the sofa carries him off
         c((2.0,.5,.8),(-.1+gone,.35,.3),rgb(80,110,200)); c((2.0,.9,.25),(-.1+gone,.8,.65),rgb(80,110,200))
         for sx in (-1.05,1.05): c((.25,.8,.8),(-.1+sx+gone,.5,.3),rgb(60,85,165))
     SH=[
@@ -64,7 +64,7 @@ def setup(g):
  S('n',"You have no change. Your marriage is in trouble.",[(0,'push','toby'),(.55,'side','toby')],
    dict(toby=[k(0,-.8,0,'idle','sad'),k(.5,-.8,0,'kneel','sad'),k(1,-.8,0,'kneel','sad')]),"TROUBLE",R,set='night',fx=[(.5,'squeak')],props=machine(1.0,.6,mood='angry')),
  S('dad',"Why are you selling the sofa? I'm on it!",[(0,'wide',(0,0,0,1.0)),(.55,'crash','dad')],
-   dict(dad=[k(0,0,-.05,'sit','angry',yaw=0,y=SEAT),k(.55,0,-.05,'sit','scared',yaw=0,y=SEAT),k(1,3.2,-.05,'sit','scared',yaw=0,y=SEAT)],toby=still(-1.6,-.3,'point','smug',yaw=-.6)),"SOFA: SOLD",C,fx=[(0,'gavel'),(.55,'riser')],props=both(sofa,coins(16))),
+   dict(dad=[k(0,0,.2,'sit','angry',yaw=0,y=.46),k(.55,0,.2,'sit','scared',yaw=0,y=.46),k(1,3.2,.2,'sit','scared',yaw=0,y=.46)],toby=still(-1.6,-.3,'point','smug',yaw=-.6)),"SOFA: SOLD",C,fx=[(0,'gavel'),(.55,'riser')],props=both(sofa,coins(16))),
  S('vend',"I love you too. Item stuck.",[(0,'push',(.5,.2,.4,1.0)),(.6,'wide',(0,0,0,1.0))],
    dict(toby=[k(0,-1.0,0,'cheer','happy',yaw=-.8),k(.55,-1.0,0,'cheer','happy',yaw=-.8),k(.65,-.6,0,'pull','angry',yaw=-1.2),k(1,-.6,0,'pull','angry',yaw=-1.2)]),"ITEM STUCK",R,fx=[(.6,'boom'),(.8,'thud')],props=both(machine(.5,.4,talk=True,shake=True,stuck=True),coins(8)),hold=.9),
  S('n',"Send this to someone who loves snacks too much.",[(0,'wide',(0,0,0,1.0)),(.5,'push','toby')],
