@@ -31,7 +31,9 @@ def setup(g):
         if pose=='cheer': aL=(0,2.75+math.sin(t*11)*.25); aR=(0,2.75-math.sin(t*11)*.25)
         if mood=='scared' and pose in('idle','reach','talk'): bob+=max(0,math.sin(t*9+ph))*.05
         if pose=='bed': T=(((ry(1.5708)@rx(1.5708))*s).astype(np.float32),np.array((x,.82,z),np.float32)); turn=0; head=0
-        else: T=((ry(yaw)*s).astype(np.float32),np.array((x,y+bob*s,z),np.float32))
+        else:
+            q=F.SQUASH.get(who,0)   # squash on landing, stretch on the rebound
+            T=((ry(yaw)*np.array((1+.6*q,1-q,1+.6*q),np.float32)*s).astype(np.float32),np.array((x,y+bob*s,z),np.float32))
         for side,a in ((-1,legL),(1,legR)):
             L=xf(*T,(side*.16,.78,0),rx(a))
             m.box(L,(.31,.72,.33),(0,-.34,0),c['legs'],.035); m.box(L,(.325,.14,.37),(0,-.71,-.02),c.get('shoe',M(52,36,30)),.04)
@@ -60,22 +62,26 @@ def setup(g):
         for side,(a,b) in ((-1,aL),(1,aR)):
             A=xf(*B,(side*.49,.68,0),rz(side*b)@rx(-a))
             m.box(A,(.31,.42,.33),(0,-.14,0),c['coat'],.035); m.box(A,(.3,.36,.32),(0,-.52,0),F.SKIN,.035); m.box(A,(.318,.05,.338),(0,-.35,0),c['coat']*.8,.01)
-        Hd=xf(*B,(0,.77,0),ry(turn+F.GAZE.get(who,0))@rx(torso*.8+head))
+        dp,dpa=F.STARE.get(who,(0,0))   # deadpan: slow turn to camera, half-closed eyes, flat mouth
+        Hd=xf(*B,(0,.77,0),ry((turn+F.GAZE.get(who,0))*(1-dp)+dpa*dp)@rx(torso*.8+head*(1-dp)))
         m.box(Hd,(.16,.08,.16),(0,.03,0),F.SKIN*.92,.03)
         m.box(Hd,(.55,.53,.50),(0,.325,0),F.SKIN,.19)
         f=-.252; ink=M(28,20,22); blink=(t*.8+ph*.37)%2.9<.11 or pose=='bed'
         for side in (-1,1):
             ex=side*.105; eh=.022 if blink else (.125 if mood=='scared' else .105)
-            if mood=='happy' and not blink:
+            if dp>.5:
+                m.box(Hd,(.07,.04,.016),(ex,.345,f),ink,.012); m.box(Hd,(.11,.022,.014),(ex,.378,f-.004),F.SKIN*.72,.006)
+            elif mood=='happy' and not blink:
                 for i,d in ((-1,-.014),(0,.012),(1,-.014)): m.box(Hd,(.034,.028,.012),(ex+i*.028,.36+d,f),ink,.012)
             else:
                 m.box(Hd,(.066,eh,.016),(ex,.36,f),ink,.031)
                 if not blink: m.box(Hd,(.022,.026,.008),(ex+.012,.385,f-.009),M(255,255,255),.008,emis=1)
             br={'angry':.38,'scared':-.34,'sad':-.36,'smug':.22*side}.get(mood,0)
-            m.box(Hd,(.12,.024,.012),(ex,.465+(.028 if mood=='scared' else 0),f),c['hair']*.55,.008,rz(side*br))
+            m.box(Hd,(.12,.024,.012),(ex,.465+((.028 if mood=='scared' else 0))*(1-dp)-.03*dp,f),c['hair']*.55,.008,rz(side*br*(1-dp)))
             m.box(Hd,(.07,.035,.008),(side*.175,.25,f+.012),M(236,150,132),.014)
         op=F.TALK.get(who,0)
-        if op>.05 or mood=='scared':
+        if dp>.5 and op<=.05: m.box(Hd,(.13,.02,.012),(0,.18,f),ink,.008)
+        elif op>.05 or (mood=='scared' and dp<=.5):
             h=.14 if mood=='scared' else .035+.11*op
             m.box(Hd,(.13,h,.016),(0,.19-h*.2,f),M(70,24,30),min(.05,h*.45)); m.box(Hd,(.08,h*.3,.008),(0,.19-h*.55,f-.009),M(225,100,105),.01); m.box(Hd,(.095,.022,.008),(0,.19+h*.2,f-.009),M(250,250,250),.004)
         else:

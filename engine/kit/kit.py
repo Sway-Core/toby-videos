@@ -134,6 +134,28 @@ def render(i,kf,buf):
             if name==look or pose in('bed','run','walk','hug','read'): continue
             rel=(math.atan2(-(tx-x),-(tz-z))-(yaw-(1.05 if pose=='sit' else 0))+PI)%(2*PI)-PI
             if abs(rel)<2.4: F.GAZE[name]=max(-.75,min(.75,rel))*sm(sec_/.35)
+    # landings (every hop, plus sh['land']=[(u, name or (x,y,z))]): squash, stretch and a dust puff
+    F.SQUASH.clear(); F.STARE.clear()
+    lands=[(kk['u'],name) for name,keys in sh['act'].items() for kk in keys[1:] if kk.get('hop')]+list(sh.get('land',()))
+    for u_,who_ in lands:
+        age=sec_-u_*n/FPS
+        if not 0<=age<.5: continue
+        if isinstance(who_,str):
+            F.SQUASH[who_]=.2*math.cos(age*17)*math.exp(-age*8); lx,lz,ly=state(sh['act'][who_],u_)[:3]
+        else: lx,ly,lz=who_
+        for q_ in range(14):
+            r=random.Random(q_+int(u_*100)); a_=q_*PI/7+r.random()*.4; d_=.2+(1-math.exp(-age*7))*(.45+r.random()*.3)
+            parts.append((lx+math.cos(a_)*d_,ly+.06+age*.35*r.random(),lz+math.sin(a_)*d_*.6,.05+.07*r.random()+age*.12,.93,.9,.84,.75*(1-age/.5)))
+    if sh.get('stare'):   # sh['stare']=(name, u): a flat look straight into the camera
+        who_,u_=sh['stare']; w_=sm((sec_-u_*n/FPS)/.3)
+        if w_>0:
+            q=max(c for c in range(len(sh['cuts'])) if sh['cuts'][c][0]<=u+1e-9); u0_,kind_,tg_=sh['cuts'][q]; u1_=sh['cuts'][q+1][0] if q+1<len(sh['cuts']) else 1
+            if isinstance(tg_,str):
+                x_,z_,y_=state(sh['act'][tg_],u)[:3]; tg_=(x_,y_,z_,F.CAST[tg_]['s'])
+            ex_,_,ez_=camera(kind_,tg_,(u-u0_)/max(.01,u1_-u0_))[0]
+            x_,z_,_,yaw_,pose_,_=state(sh['act'][who_],u)
+            rel=(math.atan2(-(ex_-x_),-(ez_-z_))-(yaw_-(1.05 if pose_=='sit' else 0))+PI)%(2*PI)-PI
+            F.STARE[who_]=(w_,max(-1.1,min(1.1,rel)))
     for name,keys in sh['act'].items():
         x,z,y,yaw,pose,mood=state(keys,u); s=F.CAST[name]['s']
         if pose=='sit': yaw-=1.05
