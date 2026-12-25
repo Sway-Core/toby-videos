@@ -165,9 +165,14 @@ def text(surf,txt,y,col,size,sc=1,rot=-.035):
 def main():
     mode=sys.argv[2]
     buf=np.zeros((H,W,4),np.uint8); surf=cairo.ImageSurface.create_for_data(memoryview(buf.reshape(-1)),cairo.FORMAT_ARGB32,W,H)
+    RAW={}
     def fr(i,kf):
         hand=getattr(script,'HANDMADE',False)
-        render(i,kf-kf%2 if hand else kf,buf)
+        key=(i,kf-kf%2)
+        if hand and RAW.get('key')==key: buf[:]=RAW['buf']   # 60 fps file, 30 fps animation: draw once
+        else:
+            render(i,kf-kf%2 if hand else kf,buf)
+            if hand: RAW.update(key=key,buf=buf.copy())
         if hand: script.grade(buf,i*997+kf//2)
         surf.mark_dirty(); sh=SH[i]; sec=kf/FPS
         if hand: script.captions(surf,sh,sec,AU[i][1])
