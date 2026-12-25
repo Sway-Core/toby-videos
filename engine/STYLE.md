@@ -32,3 +32,4 @@ The user found the voices robotic. Never pitch-shift or heavily compress a voice
   for objects or extra landings use sh['land']=[(u, name or (x,y,z))]).
 - shyhouse: Toby's new trait, the deadpan stare: a slow head turn to camera, half-closed eyes, flat mouth
   (sh['stare']=('toby', u), best with a cut to 'face'). Use it once a video at most, not in every video.
+- coat: anticipation: a quick crouch just before every hop (automatic in kit.py; give the hop key a u of .2+ s into the shot so it shows).

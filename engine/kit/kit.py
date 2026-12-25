@@ -146,6 +146,12 @@ def render(i,kf,buf):
         for q_ in range(14):
             r=random.Random(q_+int(u_*100)); a_=q_*PI/7+r.random()*.4; d_=.2+(1-math.exp(-age*7))*(.45+r.random()*.3)
             parts.append((lx+math.cos(a_)*d_,ly+.06+age*.35*r.random(),lz+math.sin(a_)*d_*.6,.05+.07*r.random()+age*.12,.93,.9,.84,.75*(1-age/.5)))
+    # anticipation: a quick crouch just before every hop takes off
+    for name,keys in sh['act'].items():
+        for a_,b_ in zip(keys,keys[1:]):
+            if b_.get('hop'):
+                lead=a_['u']*n/FPS-sec_
+                if 0<lead<.22: F.SQUASH[name]=.17*math.sin(PI*(1-lead/.22)*.75)
     if sh.get('stare'):   # sh['stare']=(name, u): a flat look straight into the camera
         who_,u_=sh['stare']; w_=sm((sec_-u_*n/FPS)/.3)
         if w_>0:
