@@ -36,3 +36,9 @@ Read STYLE.md before making any video.
   on screen near the end and as the first comment; winners become numbered parts with a cliffhanger.
   Only say "follow for part 2" when a part 2 will be made.
 - Posting slots from 2026-12-25 (Asia/Dubai): 10:00, 14:00, 18:00, 22:00 (4 a day).
+
+## House style
+kit/style.py (60 fps, natural voices with a male narrator, new lettering, stereo mix) applies to every v_<id>.py that has no HANDMADE flag.
+No drawn arrows/labels and no name tags: the user rejected both. A render takes about 25 minutes, so run it with nohup.
+Needs fonts in ~/.fonts from github.com/google/fonts: apache/luckiestguy/LuckiestGuy-Regular.ttf, ofl/bangers/Bangers-Regular.ttf
+(apache/permanentmarker/PermanentMarker-Regular.ttf for v_mayor), then fc-cache -f.

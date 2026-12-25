@@ -50,6 +50,13 @@ def yard():
 YARD=yard()
 script=importlib.import_module('v_'+VID); script.setup(globals()) if hasattr(script,'setup') else None
 SH=script.SH
+if not hasattr(script,'HANDMADE'):   # apply the house style and natural voices
+    import style
+    for n_ in ('HANDMADE','FRAMERATE','VIG','FOCUS','grade','captions','mix'): setattr(script,n_,getattr(style,n_))
+    NAT=dict(n=({'am_puck':.5,'am_michael':.5},1.1),toby=('am_michael',1.08),mum=('af_bella',1.05),dad=('am_puck',1.08),man=('bm_george',1.05),finch=('bf_emma',1.02),
+             gran=('bf_emma',.94),vend=('bf_isabella',1.0),moon=('am_onyx',.95),volc=('am_fenrir',.95),pip=('af_sarah',1.1),brock=('am_eric',1.05))
+    for who_,(voice_,speed_) in NAT.items():
+        if who_ in F.VOICES: F.VOICES[who_]=(voice_ if isinstance(voice_,dict) else {voice_:1},speed_,F.VOICES[who_][2],1.0,'highpass=f=70')
 FPS=getattr(script,'FRAMERATE',FPS)
 from kokoro_onnx import Kokoro
 tts=[Kokoro('../../kokoro-v1.0.onnx','../../voices-v1.0.bin')]; os.makedirs('tts',exist_ok=True)
@@ -175,7 +182,7 @@ def main():
             if hand: RAW.update(key=key,buf=buf.copy())
         if hand: script.grade(buf,i*997+kf//2)
         surf.mark_dirty(); sh=SH[i]; sec=kf/FPS
-        if hand: script.captions(surf,sh,sec,AU[i][1])
+        if hand: script.captions(surf,dict(sh,col_who=F.VOICES[sh['who']][2]),sec,AU[i][1])
         else: F.captions(surf,dict(who=sh['who']),kf,AU[i][1])
         if sh['pop'] and not hand: text(surf,sh['pop'],220,sh['col'],125,1+.55*max(0,1-sec/.14))
         if sh.get('tag'): text(surf,sh['tag'],400,(.4,1,.45),95,1+.3*max(0,1-sec/.2),.07)
