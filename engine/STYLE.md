@@ -30,3 +30,5 @@ Upload as not made for kids. If a story comes out aimed at children, rewrite it 
 The user found the voices robotic. Never pitch-shift or heavily compress a voice (pitch 1.0, light EQ only). Prefer am_michael, af_heart, am_fenrir, am_puck, bf_emma at speed 0.95-1.15. kit/v_words.py shows the settings.
 - pillow: landings have weight. Every hop squashes and stretches the character and puffs dust (automatic in kit.py;
   for objects or extra landings use sh['land']=[(u, name or (x,y,z))]).
+- shyhouse: Toby's new trait, the deadpan stare: a slow head turn to camera, half-closed eyes, flat mouth
+  (sh['stare']=('toby', u), best with a cut to 'face'). Use it once a video at most, not in every video.
