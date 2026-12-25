@@ -42,3 +42,9 @@ kit/style.py (60 fps, natural voices with a male narrator, new lettering, stereo
 No drawn arrows/labels and no name tags: the user rejected both. A render takes about 25 minutes, so run it with nohup.
 Needs fonts in ~/.fonts from github.com/google/fonts: apache/luckiestguy/LuckiestGuy-Regular.ttf, ofl/bangers/Bangers-Regular.ttf
 (apache/permanentmarker/PermanentMarker-Regular.ttf for v_mayor), then fc-cache -f.
+
+## Weekly story (from 2026-12-25)
+One video a week is a deeper story, 60-90 s: setup, problem, twist, and a lesson shown through what happens (no lecture).
+It replaces one of that week's short videos; the 15-30 s rule does not apply to it. For teens and adults, not made for kids.
+Make it if queue.csv has no id starting "story" posted or scheduled in the current Saturday-to-Friday week; id storyNN.
+Title and caption as usual. The weekly review compares its average percentage viewed with the short ones.
