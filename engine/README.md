@@ -6,8 +6,8 @@ Setup (from engine/):
     for f in kokoro-v1.0.onnx voices-v1.0.bin; do curl -L -o $f https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f; done
 Needs ffmpeg and the Poppins Bold font.
 
-A video is kit/v_<id>.py (copy kit/v_wifi.py): setup() defines the list SH of 12 shots and NAME.
-    python3 kit/kit.py <id> count               # shots and seconds (aim 33-45 s)
+A video is kit/v_<id>.py (copy kit/v_wifi.py): setup() defines the list SH of 6-9 shots and NAME.
+    python3 kit/kit.py <id> count               # shots and seconds (aim 15-30 s)
     python3 kit/kit.py <id> stills 0:.5 4:.9    # check frames before rendering
     sh kit/render.sh <id>                       # render and mix -> /home/claude/out/<NAME>.mp4
 Publish: copy the mp4 to the repo root as <id>.mp4, commit and push; the post URL is
@@ -18,3 +18,15 @@ https://raw.githubusercontent.com/Sway-Core/toby-videos/main/<id>.mp4
 - queue.csv: every finished video. Empty tiktok/youtube = not yet posted. Fill in "<tool> <date> <time>" when scheduled or posted.
   Pull before editing it and push straight after. Each file field is at the repo root.
 - Repo files over 50 MB trigger GitHub warnings; keep videos short.
+
+## Growth rules (2026-12-25; goal 10M YouTube views, 10k subscribers)
+- Format: Toby, one new problem each time, it goes horribly wrong. Recurring cast.
+- First second: open mid-disaster with big on-screen text. No intro or logo.
+- 15-30 s, a new beat every 2-3 s, mostly visual jokes, simple words.
+- Last line runs back into the first shot so it loops. Replaces the "Send this to someone" ending.
+- Weeks 1-4: rotate 5 story types and vary the hook: (1) something weird happens to Toby, (2) family,
+  (3) school, (4) mystery, (5) what-if. After that, mostly variations of the best two.
+- A video far above the channel average after 24-48 h gets 3-5 follow-ups that week, numbered as a series.
+- Every video needs its own joke and story (YouTube's inauthentic content rule). Never copy another channel.
+- Never buy views or trade subscriptions.
+- Rules of thumb: viewed vs swiped away 70%+ (else fix the hook); average viewed 80%+ (else cut slow parts).
