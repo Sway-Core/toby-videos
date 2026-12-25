@@ -30,3 +30,7 @@ https://raw.githubusercontent.com/Sway-Core/toby-videos/main/<id>.mp4
 - Every video needs its own joke and story (YouTube's inauthentic content rule). Never copy another channel.
 - Never buy views or trade subscriptions.
 - Rules of thumb: viewed vs swiped away 70%+ (else fix the hook); average viewed 80%+ (else cut slow parts).
+- Pulling viewers in: title is a short curiosity line about the disaster (keep it honest); one easy question
+  on screen near the end and as the first comment; winners become numbered parts with a cliffhanger.
+  Only say "follow for part 2" when a part 2 will be made.
+- Posting slots from 2026-12-25 (Asia/Dubai): 10:00, 14:00, 18:00, 22:00 (4 a day).
