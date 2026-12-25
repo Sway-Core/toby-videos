@@ -19,6 +19,8 @@ https://raw.githubusercontent.com/Sway-Core/toby-videos/main/<id>.mp4
   Pull before editing it and push straight after. Each file field is at the repo root.
 - Repo files over 50 MB trigger GitHub warnings; keep videos short.
 
+Read STYLE.md before making any video.
+
 ## Growth rules (2026-12-25; goal 10M YouTube views, 10k subscribers)
 - Format: Toby, one new problem each time, it goes horribly wrong. Recurring cast.
 - First second: open mid-disaster with big on-screen text. No intro or logo.
