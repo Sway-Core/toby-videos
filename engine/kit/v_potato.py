@@ -61,7 +61,7 @@ def setup(g):
     arena=dict(set='arena'); Yd=dict(set='yard')
     SH=[
  S('n',"You get a new puppy. Except it's a potato.",[(0,'wide',(0,0,-.3,.9)),(.55,'push',(0,0,-.7,.55))],
-   dict(toby=still(-.9,.2,'cheer','happy',yaw=-.5)),"POTATO",G,fx=[(0,'thud'),(.55,'ding')],props=spud(.35,0,-.7,drop=True)),
+   dict(toby=still(-.9,.2,'cheer','happy',yaw=-.5)),"POTATO",G,fx=[(0,'thud'),(.55,'ding')],props=spud(.35,0,-.7)),
  S('toby',"Sit. Stay. Good boy.",[(0,'close','toby'),(.6,'push',(0,0,-.7,.55))],
    dict(toby=still(-.9,.1,'point','happy',yaw=-.6)),"SIT. STAY. GOOD.",Y,fx=[(.65,'ding')],props=spud(.35,0,-.7),hold=.5),
  S('n',"He does both, perfectly. He has never moved in his life.",[(0,'crash',(.2,0,-.7,.55)),(.55,'side',(0,0,-.4,.8))],
@@ -85,4 +85,7 @@ def setup(g):
  S('n',"Send this to someone who is basically a potato.",[(0,'wide',(0,0,0,1.0)),(.5,'push',(0,0,0,1.0))],
    dict(toby=still(-.9,0,'wave','happy'),mum=still(1.1,.3,'wave','happy',yaw=.3)),None,fx=[(0,'ding')],props=both(plinth(.1,-.6,.5),spud(.1,.55,-.6,mood='happy'),confetti),hold=1.2,nxt="FOLLOW FOR MORE",**Yd),
     ]
+    # 2026-12-26: cut to under 30 s, no follow card, open close up
+    SH[:]=[s for i,s in enumerate(SH) if i not in (6, 7, 8, 11)]
+    SH[0]['cuts']=[(0,'close',(.35,-.75,-.7,.9)),(.55,'wide',(0,0,-.3,.9))]
     hand.voices(F,SH)

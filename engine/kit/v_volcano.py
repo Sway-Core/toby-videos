@@ -65,4 +65,6 @@ def setup(g):
  S_('n',"Send this to someone who is too polite.",[(0,'wide','toby'),(.5,'push','toby')],
    dict(toby=[k(0,-3,-.6,'run','scared'),k(.45,0,-.6,'wave','happy'),k(1,0,-.6,'wave','happy')]),None,props=both(volcano(face='happy'),lava),hold=1.2,nxt="FOLLOW FOR MORE"),
     ]
+    # 2026-12-26: cut to under 30 s, no follow card
+    SH[:]=[s for i,s in enumerate(SH) if i not in (3, 6, 11)]
 NAME="I Said Bless You To A Volcano"

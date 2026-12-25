@@ -68,4 +68,7 @@ def setup(g):
  S('n',"Send this to someone who never unties their shoes.",[(0,'wide',(0,0,0,1.0)),(.5,'push','toby')],
    dict(toby=still(-.5,0,'wave','sad')),None,set='yard',props=both(flipper,shoe(1.0,-.1,mood='happy'),shoe(-1.8,.5,mood='happy',col=(60,110,230))),hold=1.2,nxt="FOLLOW FOR MORE"),
     ]
+    # 2026-12-26: cut to under 30 s, no follow card, open close up
+    SH[:]=[s for i,s in enumerate(SH) if i not in (6, 11)]
+    SH[0]['cuts']=[(0,'close',(.9,-.75,-.3,1.0)),(.55,'wide',(0,0,0,1.0))]
 NAME="My Left Shoe Quit"

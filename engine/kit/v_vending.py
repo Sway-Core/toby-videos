@@ -70,4 +70,7 @@ def setup(g):
  S('n',"Send this to someone who loves snacks too much.",[(0,'wide',(0,0,0,1.0)),(.5,'push','toby')],
    dict(toby=still(-.6,0,'wave','happy')),None,props=both(machine(.8,.6,veil=True),hearts,snacks(12)),hold=1.2,nxt="FOLLOW FOR MORE"),
     ]
+    # 2026-12-26: cut to under 30 s, no follow card, open close up
+    SH[:]=[s for i,s in enumerate(SH) if i not in (4, 6, 11)]
+    SH[0]['cuts']=[(0,'close',(.7,.1,.4,.9)),(.55,'wide',(0,0,0,1.0))]
 NAME="I Accidentally Married A Vending Machine"

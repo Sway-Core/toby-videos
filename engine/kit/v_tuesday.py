@@ -39,4 +39,7 @@ def setup(g):
  S('n',"Send this to someone who sneezes too much.",[(0,'push','toby'),(.55,'wide','toby')],
    dict(toby=still(0,0,'wave','sad')),None,props=cal(40),hold=1.2,nxt="FOLLOW FOR MORE"),
     ]
+    # 2026-12-26: cut to under 30 s, no follow card
+    SH[:]=[s for i,s in enumerate(SH) if i not in (8, 11)]
+    SH[0]['cuts']=[(0,'close','toby'),(.55,'wide','toby')]
 NAME="I Sneezed And Reset Tuesday"

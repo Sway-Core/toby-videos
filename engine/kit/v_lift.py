@@ -77,4 +77,6 @@ def setup(g):
  S('n',"Send this to someone who always presses the wrong button.",[(0,'wide',(0,0,0,1.0)),(.5,'push',(0,0,0,1.0))],
    dict(toby=still(-.4,0,'wave','happy'),man=still(1.0,.5,'wave','happy',yaw=.3),gran=still(-1.6,.6,'wave','happy',yaw=-.3)),None,fx=[(0,'ding')],props=lift(1.0),hold=1.2,nxt="FOLLOW FOR MORE"),
     ]
+    # 2026-12-26: cut to under 30 s, no follow card
+    SH[:]=[s for i,s in enumerate(SH) if i not in (6, 9, 11)]
     hand.voices(F,SH)

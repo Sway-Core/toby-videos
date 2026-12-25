@@ -45,4 +45,7 @@ def setup(g):
  S('n',"Send this to someone who is still at the table.",[(0,'push','toby'),(.55,'wide',(0,0,0,1.0))],
    dict(toby=still(-.7,0,'wave','sad'),gran=still(.8,.2,'wave','happy')),None,props=table(8),hold=1.2,nxt="FOLLOW FOR MORE"),
     ]
+    # 2026-12-26: cut to under 30 s, no follow card, open close up
+    SH[:]=[s for i,s in enumerate(SH) if i not in (5, 11)]
+    SH[0]['cuts']=[(0,'close','gran'),(.55,'wide',(0,0,0,1.0))]
 NAME="My Grandma Is A Final Boss"

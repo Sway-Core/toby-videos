@@ -70,4 +70,7 @@ def setup(g):
  S('n',"Send this to someone who never does their homework.",[(0,'wide',(0,0,0,1.0)),(.5,'push','toby')],
    dict(toby=still(-.4,0,'wave','happy')),None,set='yard',fx=[(.5,'boing')],props=both(board,paper(1.1,.2,mood='happy',grade=True),dog(-1.9,.3)),hold=1.2,nxt="FOLLOW FOR MORE"),
     ]
+    # 2026-12-26: cut to under 30 s, no follow card, open close up
+    SH[:]=[s for i,s in enumerate(SH) if i not in (6, 7, 11)]
+    SH[0]['cuts']=[(0,'close',(.45,.1,0,.85)),(.5,'wide',(0,0,0,1.0))]
 NAME="My Homework Ate The Dog"
