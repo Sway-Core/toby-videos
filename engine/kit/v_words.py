@@ -9,7 +9,7 @@ def setup(g):
     global SH
     import style
     g['script'].mix=style.mix
-    for who_,v_,sp_ in (('n','am_michael',1.12),('mum','af_heart',1.08),('gran','bf_emma',.98),('toby','am_puck',1.14),('dad','am_fenrir',1.05)):
+    for who_,v_,sp_ in (('n','am_michael',1.12),('mum','af_heart',1.08),('gran','bf_emma',.98),('toby','am_puck',1.14),('dad','am_fenrir',1.05),('rich','bm_george',1.18)):
         F.VOICES[who_]=({v_:1},sp_,(1,1,1),1.0,'highpass=f=60,equalizer=f=3000:t=q:w=1:g=1.5')
     M=F.rgb
     def character(m,who,x,z,t,pose='idle',mood='ok',yaw=0,y=0,ph=0,scarf=False,pack=0,lean=0):
@@ -22,7 +22,8 @@ def setup(g):
         elif pose=='reach': aL=aR=(-1.5,.06); torso=.22
         elif pose=='cheer': aL=aR=(0,2.75); bob=abs(math.sin(t*7+ph))*.12
         elif pose=='wave': aR=(0,2.5+math.sin(t*9)*.4)
-        T=((ry(yaw)*s).astype(np.float32),np.array((x,y+bob*s,z),np.float32))
+        if pose=='bed': T=(((ry(1.5708)@rx(1.5708))*s).astype(np.float32),np.array((x,.82,z),np.float32)); turn=0; head=0
+        else: T=((ry(yaw)*s).astype(np.float32),np.array((x,y+bob*s,z),np.float32))
         for side,a in ((-1,legL),(1,legR)):
             L=xf(*T,(side*.16,.78,0),rx(a))
             m.box(L,(.31,.72,.33),(0,-.34,0),c['legs'],.035); m.box(L,(.325,.14,.37),(0,-.71,-.02),c.get('shoe',M(52,36,30)),.04)
@@ -44,6 +45,9 @@ def setup(g):
         else:
             m.box(B,(.02,.66,.008),(0,.38,fz),c['coat']*.72,.002); m.box(B,(.17,.14,.008),(.17,.46,fz),c['coat']*.85,.01)
             for j in (.2,.36,.52): m.box(B,(.04,.04,.012),(-.05,j,fz),M(245,245,240),.015)
+        if kind=='suit':
+            m.box(B,(.2,.5,.012),(0,.5,fz-.004),M(245,245,245),.004); m.box(B,(.075,.4,.014),(0,.47,fz-.012),M(226,180,60),.006)
+            for i in (-1,1): m.box(B,(.08,.5,.016),(i*.14,.5,fz-.008),c['coat']*1.5,.004,rz(-i*.18))
         for i in (-1,1): m.box(B,(.17,.07,.02),(i*.1,.73,fz),c.get('collar',M(245,240,232)),.01,rz(-i*.5))
         for side,(a,b) in ((-1,aL),(1,aR)):
             A=xf(*B,(side*.49,.68,0),rz(side*b)@rx(-a))
@@ -51,7 +55,7 @@ def setup(g):
         Hd=xf(*B,(0,.77,0),ry(turn)@rx(torso*.8+head))
         m.box(Hd,(.16,.08,.16),(0,.03,0),F.SKIN*.92,.03)
         m.box(Hd,(.55,.53,.50),(0,.325,0),F.SKIN,.19)
-        f=-.252; ink=M(28,20,22); blink=(t*.8+ph*.37)%2.9<.11
+        f=-.252; ink=M(28,20,22); blink=(t*.8+ph*.37)%2.9<.11 or pose=='bed'
         for side in (-1,1):
             ex=side*.105; eh=.022 if blink else (.125 if mood=='scared' else .105)
             if mood=='happy' and not blink:
@@ -90,6 +94,9 @@ def setup(g):
             m.box(Hd,(.6,.62,.14),(0,.2,.27),hr,.07)
             for side in (-1,1): m.box(Hd,(.1,.6,.22),(side*.29,.22,.1),hr,.05,rz(side*.07))
         if c.get('bun'): m.box(Hd,(.26,.26,.26),(0,.74,.18),hr,.125)
+        if c.get('hat'):
+            m.box(Hd,(.82,.06,.76),(0,.66,.01),M(28,26,34),.025); m.box(Hd,(.5,.42,.46),(0,.89,.01),M(28,26,34),.05); m.box(Hd,(.515,.09,.475),(0,.73,.01),M(226,180,60),.02)
+            for i in (-1,1): m.box(Hd,(.13,.045,.02),(i*.07,.225,f-.012),hr,.018,rz(-i*.25))
         if c.get('glasses'):
             gc=M(120,88,60)
             for side in (-1,1):
@@ -102,6 +109,62 @@ def setup(g):
     F.CAST['mum']=av((232,104,152),(72,86,140),(156,70,34),1.0,pattern='knit',long=True,shoe=M(245,245,245))
     F.CAST['gran']=av((104,104,178),(86,74,96),(222,222,230),.97,pattern='flower',curly=True,bun=True,glasses=True)
     F.CAST['toby']=av((96,186,62),(52,76,128),(66,40,24),.8,glasses=True,shoe=M(245,245,245))
+    F.CAST['rich']=av((36,36,48),(30,30,40),(70,56,46),1.15,pattern='suit',hat=True,shoe=M(20,20,24))
+    def kitchen():
+        o=[]; c=lambda s,p,col,e=0:F.cube(o,s,p,col,e); r=random.Random(8)
+        for i in range(-12,13):
+            for j in range(-12,8): c((.6,.2,.6),(i*.6,-.095,j*.6),M(232,222,200) if (i+j)%2 else M(170,96,80))
+        c((15,8,.3),(0,4,4.2),M(250,214,150))
+        for i in range(-20,21): c((.03,1.5,.02),(i*.36,2.0,4.04),M(236,226,210))
+        c((15,1.5,.02),(0,2.0,4.045),M(214,232,232))
+        for i in range(-7,8):   # cupboards
+            x=i*.92; c((.88,1.05,.7),(x,.52,3.6),M(88,148,150)); c((.7,.75,.03),(x,.52,3.24),M(108,170,170)); c((.07,.18,.05),(x+.28,.62,3.2),M(250,220,120),.3)
+            if abs(i)>1: c((.88,.85,.45),(x,3.2,3.85),M(88,148,150)); c((.07,.18,.05),(x-.28,3.0,3.6),M(250,220,120),.3)
+        c((13.8,.09,.8),(0,1.09,3.6),M(226,216,204))
+        c((1.5,1.3,.1),(0,2.55,4.0),M(250,250,246)); c((1.3,1.1,.08),(0,2.55,3.95),M(140,200,250),.55); c((.05,1.1,.05),(0,2.55,3.9),M(250,250,246)); c((1.3,.05,.05),(0,2.55,3.9),M(250,250,246))
+        for d in (-.95,.95):
+            for q_ in range(4): c((.13,1.45,.08),(d+(q_-1.5)*.1,2.5,3.9+(q_%2)*.04),M(226,92,92)*(1-.1*(q_%2)))
+        c((1.15,2.5,.8),(-3.3,1.25,3.1),M(236,240,244)); c((1.1,.03,.03),(-3.3,1.55,2.68),M(150,156,164)); c((.06,.5,.08),(-2.85,1.95,2.66),M(150,156,164))
+        for q_ in range(9): c((.11,.11,.03),(-3.7+r.random()*.8,1.7+r.random()*.7,2.68),M(*r.choice([(240,80,80),(250,210,60),(80,160,240),(110,200,110)])))
+        for x,col in ((1.9,(220,70,60)),(2.6,(70,120,200))): c((.4,.3,.4),(x,1.3,3.45),M(*col)); c((.46,.05,.46),(x,1.47,3.45),M(60,60,68))
+        for q_ in range(8): c((.16,.16,.16),(-1.8+r.random()*.6,1.22+r.random()*.08,3.45),M(*r.choice([(236,70,60),(250,160,40),(150,200,60)])))
+        c((.62,.62,.08),(3.3,2.9,4.0),M(250,250,245),.15); c((.04,.22,.03),(3.3,2.99,3.94),M(30,30,40)); c((.17,.04,.03),(3.37,2.9,3.94),M(30,30,40))
+        return np.concatenate(o)
+    def shop():
+        o=[]; c=lambda s,p,col,e=0:F.cube(o,s,p,col,e); r=random.Random(21)
+        for i in range(-12,13):
+            for j in range(-12,8): c((.62,.2,.62),(i*.62,-.095,j*.62),M(196,186,170)*r.uniform(.92,1.06))
+        c((15,8,.3),(0,4,4.6),M(96,70,120))
+        for y_ in (.55,1.45,2.35,3.25):
+            for sx_ in (-3.4,0,3.4):
+                c((3.0,.09,.6),(sx_,y_,4.15),M(150,104,66))
+                x=sx_-1.35
+                while x<sx_+1.35:
+                    w=r.uniform(.16,.34); h=r.uniform(.3,.66); col=M(*r.choice([(236,80,80),(250,190,50),(80,170,230),(120,200,100),(240,120,190),(250,250,240)]))
+                    c((w,h,.3),(x+w/2,y_+.05+h/2,4.15),col); c((w*.7,h*.25,.02),(x+w/2,y_+.05+h*.5,3.99),M(252,252,248)); x+=w+.05
+        for i in range(-12,13): c((.6,.4,.12),(i*.6,4.3,3.7),M(232,70,80) if i%2 else M(250,244,232))
+        for x in (-3,0,3): c((.06,1.0,.06),(x,5.0,1.6),M(60,50,60)); c((.55,.24,.55),(x,4.4,1.6),M(255,226,150),.8)
+        for x in (-3.3,3.3): c((1.6,.95,.8),(x,.47,1.5),M(160,108,70)); c((1.75,.09,.95),(x,.99,1.5),M(226,216,204))
+        c((.5,.34,.4),(-3.3,1.2,1.4),M(60,64,76)); c((.34,.2,.02),(-3.3,1.26,1.18),M(120,255,170),.6)
+        for q_ in range(14): c((.2,.2,.2),(3.3+r.uniform(-.6,.6),1.14+r.random()*.12,1.5+r.uniform(-.25,.25)),M(*r.choice([(236,70,60),(250,160,40),(150,200,60)])))
+        return np.concatenate(o)
+    def bedroom():
+        o=[]; c=lambda s,p,col,e=0:F.cube(o,s,p,col,e); r=random.Random(33)
+        for i in range(-16,17): c((.5,.2,14),(i*.51,-.095,0),M(150,104,74)*r.uniform(.85,1.1))
+        c((15,8,.3),(0,4,3.6),M(86,96,150))
+        for i in range(-12,13):
+            for j in range(9): c((.09,.09,.02),(i*.62+(j%2)*.31,.9+j*.5,3.43),M(150,160,214))
+        c((1.7,1.5,.1),(-2.0,2.6,3.4),M(230,232,240)); c((1.5,1.3,.08),(-2.0,2.6,3.35),M(16,22,58),.6); c((.34,.34,.05),(-1.6,2.95,3.3),M(255,244,190),1)
+        for q_ in range(16): c((.035,.035,.03),(-2.65+r.random()*1.3,2.05+r.random()*1.1,3.29),M(255,255,255),1)
+        c((3.0,.36,1.25),(0,.3,0),M(130,88,60)); c((2.9,.18,1.15),(0,.58,0),M(244,244,250)); c((.2,1.3,1.3),(1.55,.65,0),M(130,88,60)); c((.55,.2,.8),(1.05,.72,0),M(250,250,255))
+        c((.7,.7,.6),(2.5,.35,.6),M(120,80,56)); c((.1,.35,.1),(2.5,.88,.6),M(90,80,80)); c((.5,.36,.5),(2.5,1.22,.6),M(255,214,140),.95)
+        c((3.4,.03,1.6),(-.2,.02,-1.2),M(180,70,96)); c((2.8,.04,1.2),(-.2,.025,-1.2),M(232,196,150))
+        return np.concatenate(o)
+    def L(sc,top,low,amb,fog): return dict(sun=(-.4,.75,-.55),sc=sc,top=top,low=low,amb=amb,fog=fog,aur=0,stars=0)
+    g['script'].SETS=dict(
+        kitchen=(kitchen(),L((.9,.84,.74),(.3,.55,.9),(.8,.9,1),(.58,.55,.58),(.8,.75,.7))),
+        shop=(shop(),L((.9,.82,.7),(.25,.2,.35),(.5,.35,.5),(.58,.52,.6),(.5,.35,.5))),
+        bedroom=(bedroom(),L((.55,.6,.95),(.02,.03,.12),(.1,.14,.3),(.56,.56,.78),(.08,.1,.22))))
     def street():
         o=[]; c=lambda s,p,col,e=0:F.cube(o,s,p,col,e); r=random.Random(5)
         def tri(a,b,d,col):
@@ -144,6 +207,18 @@ def setup(g):
             for _ in range(26): s_=r.uniform(.18,.34); c((s_,s_,s_),(x+r.uniform(-.55,.55),r.uniform(.1,.48),5.9+r.uniform(-.2,.2)),M(56,128,56)*r.uniform(.8,1.35))
         c((.14,4.6,.14),(-4.0,2.3,1.9),M(120,126,140)); c((.9,.1,.12),(-3.6,4.55,1.9),M(120,126,140)); c((.34,.14,.22),(-3.2,4.48,1.9),M(255,240,190),.6)
         c((.1,.8,.1),(3.2,.4,1.9),M(130,90,60)); c((.55,.34,.36),(3.2,.95,1.9),M(196,62,62)); c((.04,.26,.06),(3.5,1.14,1.9),M(250,200,60))
+        for cx,cy in ((-11,9.5),(-1.5,11),(9,8.8),(17,10.5)):   # clouds
+            for _ in range(9): c((r.uniform(1.0,2.2),r.uniform(.6,1.0),.6),(cx+r.uniform(-1.8,1.8),cy+r.uniform(-.3,.4),22),M(250,252,255),.55)
+        for bx,bz,col in ((-6.6,1.5,(232,70,70)),(7.6,1.5,(70,150,230))):   # parked cars
+            c((2.3,.55,.9),(bx,.62,bz),M(*col)); c((1.25,.48,.86),(bx-.15,1.12,bz),M(*col)*1.08); c((1.0,.34,.02),(bx-.15,1.14,bz-.44),M(170,220,255),.3)
+            for wx in (-.75,.75): c((.46,.46,.2),(bx+wx,.3,bz-.42),M(28,28,34)); c((.2,.2,.05),(bx+wx,.3,bz-.53),M(200,205,212))
+            c((.14,.14,.05),(bx+1.12,.68,bz-.46),M(255,240,170),.8)
+        c((.3,.55,.3),(-1.7,.3,1.8),M(222,60,50)); c((.38,.1,.38),(-1.7,.62,1.8),M(240,90,70)); c((.5,.14,.16),(-1.7,.36,1.8),M(222,60,50))
+        for bx in (5.0,):   # bench
+            for q_ in range(3): c((1.6,.08,.14),(bx,.5,1.55+q_*.17),M(170,112,66)); c((1.6,.14,.06),(bx,.8+q_*.17,2.02),M(170,112,66))
+            for wx in (-.7,.7): c((.09,.5,.45),(bx+wx,.25,1.72),M(60,60,70))
+        for _ in range(130):   # pavement flowers and leaves
+            c((.07,.012,.05),(r.uniform(-10,10),.03,r.uniform(.1,1.9)),M(*r.choice([(220,160,60),(190,110,50),(150,170,70)])))
         for y_,z_ in ((5.2,10),(5.7,10.4)): c((40,.02,.02),(0,y_,z_),M(30,30,36))
         return np.concatenate(o)
     g['YARD']=street()
@@ -153,7 +228,8 @@ def setup(g):
         if kind=='push': return (x+.9-.9*e,1.55,z-5.8+1.7*e),(x,1.38*s+y,z),1800
         if kind=='wide': return (x-1.3+1.1*e,2.0,z-6.8+1.0*e),(x,1.35,z),1750
         if kind=='group': return (x+1.2-1.2*e,2.1,z-9.0+1.2*e),(x+.35,1.4,z),1780
-        if kind=='face': return (x+.35-.5*e,1.82*s+y,z-2.5+.35*e),(x,1.72*s+y,z),1850
+        if kind=='bed': return (x+1.25-.5*e,3.3-.4*e,z-3.5+.5*e),(x+.95,.95,z+.25),1650+250*e
+        if kind=='face': return (x+.35-.5*e,1.82*s+y,z-2.5+.35*e),(x,1.5*s+y,z),1850
         if kind=='close': return (x+.5-.9*e,1.8*s+y,z-3.5+.55*e),(x,1.6*s+y,z),1850
         if kind=='low': return (x+1.1-1.7*e,.5,z-4.0+.8*e),(x,1.3*s+y,z),1600
         if kind=='side': return (x+3.4-1.2*e,1.7,z-3.6+.6*e),(x,1.25*s+y,z),1700
@@ -169,7 +245,7 @@ def setup(g):
             eye,at=np.array(eye,float),np.array(at,float); nz=lambda a:a/np.linalg.norm(a)
             fw=nz(at-eye); rt=nz(np.cross((0,1,0),fw)); up=np.cross(fw,rt); cr=cairo.Context(surf); cr.select_font_face("Poppins",0,1)
             for n,fn in values.items():
-                x,y,z,s=P[n]; d=np.array((x,y+1.2*s,z-.24*s),float)-eye; zc=d@fw
+                x,y,z,s=P[n]; d=(np.array((x+1.15*s,1.3,z),float) if sh['act'][n][0]['pose']=='bed' else np.array((x,y+1.2*s,z-.24*s),float))-eye; zc=d@fw
                 if zc<.5: continue
                 sx=540+foc*(d@rt)/zc; sy=g['H']*.46-foc*(d@up)/zc
                 txt=f"{int(fn(u)):,}"; unit=foc*.36*s/zc; size=unit*.55
@@ -180,25 +256,39 @@ def setup(g):
                 cr.close_path(); cr.set_source_rgb(.03,.13,.12); cr.fill_preserve()
                 col=(.36,1,.72) if fn(u)>0 else (1,.36,.36); cr.set_source_rgb(*col); cr.set_line_width(max(3,size*.08)); cr.stroke()
                 cr.move_to(sx-e[2]/2-e[0],sy-e[3]/2-e[1]); cr.show_text(txt)
+                if fn(u)<fn(max(0,u-.14)):
+                    for j in (0,1):
+                        p=(sec*1.6+j*.5)%1; cr.set_font_size(size*.8); px,py=sx+(w*.55)*(1 if j else -1.25),sy-p*unit*1.3
+                        cr.move_to(px,py); cr.text_path("-1"); cr.set_line_join(1); cr.set_source_rgba(0,0,0,1-p); cr.set_line_width(size*.14); cr.stroke_preserve(); cr.set_source_rgba(1,.36,.36,1-p); cr.fill()
             surf.flush()
         return over
-    def shot(who,line,cuts,act,values,**kw):
-        d=S(who,line,cuts,act,None,set='yard',hold=kw.pop('hold',.12),**kw); o=money(values); o.sh=d; d['over']=o; return d
+    def shot(who,line,cuts,act,values,place='yard',**kw):
+        d=S(who,line,cuts,act,None,set=place,hold=kw.pop('hold',.12),**kw); o=money(values); o.sh=d; d['over']=o; return d
     fixed=lambda v:lambda u:v
     drop=lambda a,b:lambda u:a+(b-a)*min(1,u*1.15)
+    night=dict(dad=fixed(0))
     SH=[
      shot('n',"In my town, every word costs one dollar.",[(0,'crane','dad'),(.55,'push','dad')],
         dict(dad=still(0,0,'idle','scared'),mum=still(-1.6,.5,'wave','happy'),gran=still(1.6,.6,'idle','happy')),dict(dad=fixed(0),mum=fixed(40),gran=fixed(9000)),fx=[(0,'ding')]),
      shot('mum',"Morning!",[(0,'close','mum')],dict(mum=still(0,0,'wave','happy')),dict(mum=lambda u:40 if u<.4 else 39),fx=[(.4,'cash')]),
-     shot('n',"Dad has not finished a sentence since March.",[(0,'low','dad'),(.6,'close','dad')],dict(dad=still(0,0,'point','sad')),dict(dad=fixed(0)),fx=[(.6,'thud')]),
+     shot('n',"Dad has not finished a sentence since March.",[(0,'low','dad'),(.6,'face','dad')],dict(dad=still(0,0,'point','sad')),dict(dad=fixed(0)),fx=[(.6,'thud')]),
+     shot('n',"So at dinner, we just point.",[(0,'wide','dad'),(.55,'side','dad')],
+        dict(dad=still(0,.4,'point','angry'),mum=still(-1.5,.3,'point','scared'),toby=still(1.4,.1,'point','happy')),dict(dad=fixed(0),mum=fixed(39),toby=fixed(3)),place='kitchen',fx=[(.1,'boing')]),
+     shot('mum',"Salt?",[(0,'face','mum')],dict(mum=still(0,0,'talk','scared')),dict(mum=lambda u:39 if u<.35 else 38),place='kitchen',fx=[(.35,'cash')]),
+     shot('n',"Only rich people never shut up.",[(0,'push','rich'),(.5,'low','rich')],dict(rich=[k(0,-2.6,0,'walk','smug'),k(.6,0,0,'talk','smug'),k(1,0,0,'talk','smug')]),
+        dict(rich=drop(2000000,1999994)),place='shop',fx=[(0,'ding')]),
+     shot('rich',"Lovely weather. So lovely. Truly, lovely, lovely weather.",[(0,'close','rich'),(.45,'wide','rich'),(.75,'face','rich')],
+        dict(rich=still(0,0,'talk','happy'),dad=still(-1.7,.6,'idle','angry')),dict(rich=drop(1999994,1999985),dad=fixed(0)),place='shop',fx=[(.2,'cash'),(.45,'cash'),(.7,'cash')]),
      shot('gran',"Now, let me tell you about my childhood.",[(0,'wide','gran'),(.5,'crash','gran')],
         dict(gran=still(0,0,'talk','happy'),toby=[k(0,-3.5,0,'run','scared'),k(.8,-1.3,0,'idle','scared'),k(1,-1.3,0,'idle','scared')]),dict(gran=drop(9000,8992),toby=fixed(3)),fx=[(.5,'boing')]),
      shot('toby',"Grandma, stop!",[(0,'crash','toby'),(.62,'face','toby')],dict(toby=still(0,0,'reach','scared'),gran=still(1.5,.4,'talk','happy')),dict(toby=lambda u:3 if u<.3 else (2 if u<.6 else 1),gran=fixed(8992)),fx=[(.3,'cash'),(.6,'cash')]),
      shot('n',"That was my inheritance.",[(0,'side','toby'),(.5,'face','toby')],dict(toby=still(0,0,'idle','sad'),gran=still(1.6,.2,'talk','happy',yaw=.8)),dict(toby=fixed(1),gran=drop(8992,7400)),fx=[(0,'thud'),(.5,'cash')]),
+     shot('n',"Then she started talking in her sleep.",[(0,'bed','gran')],dict(gran=still(-1.0,0,'bed','happy'),toby=still(-.55,1.15,'idle','scared',yaw=.35)),
+        dict(gran=drop(7400,4100),toby=fixed(1)),place='bedroom',fx=[(0,'riser'),(.6,'cash')]),
      shot('n',"So now I charge her rent for listening.",[(0,'push','toby'),(.55,'crane','toby')],
-        dict(toby=still(-.7,0,'point','happy'),gran=still(1.0,.2,'idle','scared')),dict(toby=drop(1,6400),gran=drop(7400,1000)),fx=[(.1,'cash'),(.4,'cash'),(.7,'cash')]),
+        dict(toby=still(-.7,0,'point','happy'),gran=still(1.0,.2,'idle','scared')),dict(toby=drop(1,6400),gran=drop(4100,1000)),fx=[(.1,'cash'),(.4,'cash'),(.7,'cash')]),
      shot('n',"What would you never pay to say?",[(0,'group','dad')],dict(dad=still(0,0,'wave','happy'),mum=still(-1.3,.3,'wave','happy'),toby=still(1.0,0,'cheer','happy'),gran=still(2.0,.5,'idle','sad')),
-        dict(dad=fixed(0),mum=fixed(39),toby=fixed(6400),gran=fixed(1000)),hold=.7),
+        dict(dad=fixed(0),mum=fixed(38),toby=fixed(6400),gran=fixed(1000)),hold=.7),
     ]
 def grade(buf,seed):
     a=buf[...,:3].astype(np.int16); m=(a.sum(axis=2,keepdims=True)//3); buf[...,:3]=np.clip(m+(a-m)*9//8,0,255).astype(np.uint8)
@@ -212,4 +302,4 @@ def captions(surf,sh,sec,seg):
         acc+=len(w)+2
     txt=pick.strip('.,!?').lower() or pick
     c=cairo.Context(surf); c.select_font_face("Poppins",0,1); size=122*(1+.16*max(0,1-(sec-start)/.1)); c.set_font_size(size); e=c.text_extents(txt)
-    c.set_line_join(1); c.move_to(540-e[2]/2-e[0],1400); c.text_path(txt); c.set_source_rgb(0,0,0); c.set_line_width(20); c.stroke_preserve(); c.set_source_rgb(1,1,1); c.fill(); surf.flush()
+    c.set_line_join(1); c.move_to(540-e[2]/2-e[0],1520); c.text_path(txt); c.set_source_rgb(0,0,0); c.set_line_width(20); c.stroke_preserve(); c.set_source_rgb(1,1,1); c.fill(); surf.flush()

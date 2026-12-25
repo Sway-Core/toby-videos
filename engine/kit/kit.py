@@ -150,7 +150,9 @@ def render(i,kf,buf):
     if getattr(script,'HANDMADE',False):
         shk=.04 if shk>.05 else 0   # steady camera, small kick on impacts only
     eye=(eye[0]+r.uniform(-shk,shk),max(.3,eye[1]+r.uniform(-shk,shk)),eye[2])
-    if sh['set']=='home':
+    if sh['set'] in getattr(script,'SETS',{}):
+        geo,lk=script.SETS[sh['set']]; m.chunks.append(geo)
+    elif sh['set']=='home':
         m.chunks.append(HOME)
         lk=dict(sun=(-.4,.75,-.55),sc=(1.0,.94,.84),top=(.3,.55,.9),low=(.8,.9,1),amb=(.55,.55,.62),fog=(.75,.82,.9),aur=0,stars=0)
     elif sh['set']=='yard':
