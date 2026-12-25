@@ -25,7 +25,7 @@ def captions(surf,sh,sec,seg):
         _words(c,sh['pop'],250,sh['col'],138*k_,"Bangers",-.05,960)
 def voices(F,SH):
     def nat(voice,speed,col,pit=1.0,fx=''): return ({voice:1},speed,col,pit,'highpass=f=70'+fx)
-    F.VOICES.update(n=nat('af_heart',1.08,(1,1,1)),toby=nat('am_michael',1.08,(.55,1,.45)),man=nat('bm_george',1.05,(1,.85,.2)),
+    F.VOICES.update(n=({'am_puck':.5,'am_michael':.5},1.1,(1,1,1),1.0,'highpass=f=70'),toby=nat('am_michael',1.08,(.55,1,.45)),man=nat('bm_george',1.05,(1,.85,.2)),
       mum=nat('af_bella',1.05,(1,.6,.85)),dad=nat('am_puck',1.08,(.55,.8,1)),finch=nat('bf_emma',1.02,(1,.55,.95)),
       gran=nat('bf_isabella',.98,(.85,.7,1)),shadow=nat('am_onyx',.95,(.7,.6,1),.95,',aecho=0.8:0.6:45:0.18'))
     for sh in SH: sh['ccol']=F.VOICES[sh['who']][2]
