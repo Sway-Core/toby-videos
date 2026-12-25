@@ -16,3 +16,7 @@ reaction close-ups; small background gag in one shot; recurring character traits
 better footsteps and foley; short music sting.
 
 ## Log (video id: upgrade added)
+
+## Audience (2026-12-25)
+The user wants kids and adults. YouTube counts "mixed audience" as made for kids, so every video listed in the log below
+is uploaded with made for kids = yes, with no comment questions or firstCommentText (comments are off), unless the user decides otherwise.
