@@ -9,7 +9,7 @@ def setup(g):
     global SH
     import style
     g['script'].mix=style.mix
-    for who_,v_,sp_ in (('n','am_michael',1.12),('mum','af_heart',1.08),('gran','bf_emma',.98),('toby','am_puck',1.14),('dad','am_fenrir',1.05),('rich','bm_george',1.18)):
+    for who_,v_,sp_ in (('n','am_michael',1.12),('mum','af_heart',1.08),('gran','bf_emma',.98),('toby','am_puck',1.14),('dad','am_fenrir',.95),('rich','bm_george',1.18)):
         F.VOICES[who_]=({v_:1},sp_,(1,1,1),1.0,'highpass=f=60,equalizer=f=3000:t=q:w=1:g=1.5')
     M=F.rgb
     def character(m,who,x,z,t,pose='idle',mood='ok',yaw=0,y=0,ph=0,scarf=False,pack=0,lean=0):
@@ -22,6 +22,14 @@ def setup(g):
         elif pose=='reach': aL=aR=(-1.5,.06); torso=.22
         elif pose=='cheer': aL=aR=(0,2.75); bob=abs(math.sin(t*7+ph))*.12
         elif pose=='wave': aR=(0,2.5+math.sin(t*9)*.4)
+        elif pose=='hug': aL=aR=(-1.45,-.34+math.sin(t*2.5)*.04); torso=.16; head=.16; turn=0
+        elif pose=='read': aL=aR=(-1.05,-.05); torso=.14; head=.22+math.sin(t*1.4)*.05; turn=math.sin(t*1.1)*.05
+        elif pose=='give': aL=aR=(-1.35+math.sin(t*8)*.06,.04); torso=.06
+        if pose=='idle': sw=math.sin(t*1.7+ph); aL=(sw*.09,.05+abs(sw)*.03); aR=(-sw*.09,.05+abs(sw)*.03)
+        if pose=='talk': head+=abs(math.sin(t*5.5))*.08; bob+=abs(math.sin(t*5.5))*.018; aL=(-.45+math.sin(t*4+1)*.35,.16)
+        if pose=='point': aR=(-1.5+math.sin(t*7)*.14,.02); bob+=abs(math.sin(t*3.5))*.015
+        if pose=='cheer': aL=(0,2.75+math.sin(t*11)*.25); aR=(0,2.75-math.sin(t*11)*.25)
+        if mood=='scared' and pose in('idle','reach','talk'): bob+=max(0,math.sin(t*9+ph))*.05
         if pose=='bed': T=(((ry(1.5708)@rx(1.5708))*s).astype(np.float32),np.array((x,.82,z),np.float32)); turn=0; head=0
         else: T=((ry(yaw)*s).astype(np.float32),np.array((x,y+bob*s,z),np.float32))
         for side,a in ((-1,legL),(1,legR)):
@@ -229,19 +237,48 @@ def setup(g):
         if kind=='wide': return (x-1.3+1.1*e,2.0,z-6.8+1.0*e),(x,1.35,z),1750
         if kind=='group': return (x+1.2-1.2*e,2.1,z-9.0+1.2*e),(x+.35,1.4,z),1780
         if kind=='bed': return (x+1.25-.5*e,3.3-.4*e,z-3.5+.5*e),(x+.95,.95,z+.25),1650+250*e
+        if kind=='two': return (x-.6+.6*e,2.1,z-7.0+.9*e),(x,1.3,z),1800
         if kind=='face': return (x+.35-.5*e,1.82*s+y,z-2.5+.35*e),(x,1.5*s+y,z),1850
         if kind=='close': return (x+.5-.9*e,1.8*s+y,z-3.5+.55*e),(x,1.6*s+y,z),1850
         if kind=='low': return (x+1.1-1.7*e,.5,z-4.0+.8*e),(x,1.3*s+y,z),1600
         if kind=='side': return (x+3.4-1.2*e,1.7,z-3.6+.6*e),(x,1.25*s+y,z),1700
         return (x+.3,1.75*s+y,z-4.4),(x,1.55*s+y,z),1400+800*q+200*e
     g['script'].camera=camera
+    def life(c,u,t,pos):   # flapping birds and a cat on the fence side
+        for i in range(3):
+            bx=((t*(.55+i*.12)+i*4.3)%16)-8; by=4.3+i*.45+math.sin(t*2+i)*.1; fl=math.sin(t*11+i*2)*.11
+            c((.14,.07,.09),(bx,by,6.0),rgb(40,40,52))
+            for d in (-1,1): c((.18,.035,.09),(bx+d*.15,by+fl,6.0),rgb(62,62,78))
+        cx=((t*.7)%13)-6.5; z=1.75; o=rgb(240,156,60)
+        c((.46,.2,.18),(cx,.28,z),o); c((.2,.2,.2),(cx+.3,.42,z),o); c((.06,.08,.05),(cx+.26,.55,z),o); c((.06,.08,.05),(cx+.36,.55,z),o)
+        c((.06,.3,.06),(cx-.26,.45+math.sin(t*4)*.03,z),o)
+        for i,d in enumerate((-.16,-.05,.09,.18)): c((.06,.18,.06),(cx+d+math.sin(t*9+i*1.6)*.04,.09,z),o*.85)
+    def coins(c,u,t,pos):
+        life(c,u,t,pos)
+        if u<.12: return
+        ax,ay,az,as_=pos['toby']; bx,by,bz,bs=pos['dad']
+        for i in range(14):
+            p=(t*1.3+i/14)%1
+            if u>.9 and p<.5: continue
+            x=ax+(bx-ax)*p; y=1.1+(1.45-1.1)*p+math.sin(p*math.pi)*(.9+(i%5)*.12); w=abs(math.cos(t*9+i))*.2+.05
+            c((w,.23,.05),(x,y,az-.3),rgb(255,206,50),.55)
+    def hearts(c,u,t,pos):
+        life(c,u,t,pos)
+        x0=(pos['dad'][0]+pos['toby'][0])/2
+        for i in range(7):
+            p=(t*.45+i/7)%1; hx=x0+math.sin(i*2.4+t)*(.35+i%3*.3); hy=1.9+p*1.5; k_=.03+.016*math.sin(p*math.pi); col=rgb(255,80,120)
+            for gx,gy in ((-2,1),(-1,2),(-1,1),(1,2),(1,1),(2,1),(-2,0),(-1,0),(0,0),(1,0),(2,0),(0,1),(-1,-1),(0,-1),(1,-1),(0,-2)):
+                c((k_,k_,.03),(hx+gx*k_,hy+gy*k_,-.55),col,.5)
+    def book(c,u,t,pos):
+        x,y,z,s_=pos['dad']
+        c((.62,.42,.05),(x,1.36,z-.62),rgb(196,60,66)); c((.26,.34,.02),(x-.14,1.37,z-.66),rgb(252,248,232),.25); c((.26,.34,.02),(x+.14,1.37,z-.66),rgb(252,248,232),.25)
     def money(values,extra=None):
         def over(surf,sec,u):
             sh=over.sh; q=max(i for i in range(len(sh['cuts'])) if sh['cuts'][i][0]<=u+1e-9); u0,kind,tg=sh['cuts'][q]; u1=sh['cuts'][q+1][0] if q+1<len(sh['cuts']) else 1
             P={}
             for n,keys in sh['act'].items():
                 x,z,y,_,_,_=g['state'](keys,u); P[n]=(x,y,z,F.CAST[n]['s'])
-            eye,at,foc=g['camera'](kind,P[tg],(u-u0)/max(.01,u1-u0))
+            eye,at,foc=g['camera'](kind,P[tg] if isinstance(tg,str) else tg,(u-u0)/max(.01,u1-u0))
             eye,at=np.array(eye,float),np.array(at,float); nz=lambda a:a/np.linalg.norm(a)
             fw=nz(at-eye); rt=nz(np.cross((0,1,0),fw)); up=np.cross(fw,rt); cr=cairo.Context(surf); cr.select_font_face("Poppins",0,1)
             for n,fn in values.items():
@@ -256,6 +293,10 @@ def setup(g):
                 cr.close_path(); cr.set_source_rgb(.03,.13,.12); cr.fill_preserve()
                 col=(.36,1,.72) if fn(u)>0 else (1,.36,.36); cr.set_source_rgb(*col); cr.set_line_width(max(3,size*.08)); cr.stroke()
                 cr.move_to(sx-e[2]/2-e[0],sy-e[3]/2-e[1]); cr.show_text(txt)
+                if fn(u)>fn(max(0,u-.14))+.5:
+                    for j in (0,1,2):
+                        p=(sec*1.8+j/3)%1; cr.set_font_size(size*.8); px,py=sx+w*.55*(j-1.3),sy-p*unit*1.3
+                        cr.move_to(px,py); cr.text_path("+"); cr.set_line_join(1); cr.set_source_rgba(0,0,0,1-p); cr.set_line_width(size*.14); cr.stroke_preserve(); cr.set_source_rgba(.36,1,.62,1-p); cr.fill()
                 if fn(u)<fn(max(0,u-.14)):
                     for j in (0,1):
                         p=(sec*1.6+j*.5)%1; cr.set_font_size(size*.8); px,py=sx+(w*.55)*(1 if j else -1.25),sy-p*unit*1.3
@@ -263,32 +304,51 @@ def setup(g):
             surf.flush()
         return over
     def shot(who,line,cuts,act,values,place='yard',**kw):
+        if place=='yard' and 'props' not in kw: kw['props']=life
         d=S(who,line,cuts,act,None,set=place,hold=kw.pop('hold',.12),**kw); o=money(values); o.sh=d; d['over']=o; return d
     fixed=lambda v:lambda u:v
     drop=lambda a,b:lambda u:a+(b-a)*min(1,u*1.15)
     night=dict(dad=fixed(0))
+    D0=dict(dad=fixed(0))
+    words=lambda start,n:(lambda u:start-min(n,int(u*(n+.6))))
     SH=[
-     shot('n',"In my town, every word costs one dollar.",[(0,'crane','dad'),(.55,'push','dad')],
-        dict(dad=still(0,0,'idle','scared'),mum=still(-1.6,.5,'wave','happy'),gran=still(1.6,.6,'idle','happy')),dict(dad=fixed(0),mum=fixed(40),gran=fixed(9000)),fx=[(0,'ding')]),
+     # hook
+     shot('n',"My dad spent every word he had. I just found out why.",[(0,'face','dad'),(.55,'crane','dad')],
+        dict(dad=still(0,0,'idle','sad')),D0,fx=[(0,'boom')]),
+     shot('n',"In my town, every word costs one dollar.",[(0,'wide','dad'),(.55,'push','dad')],
+        dict(dad=still(0,0,'idle','sad'),mum=[k(0,-3.6,.5,'walk','happy'),k(.6,-1.6,.5,'wave','happy'),k(1,-1.6,.5,'wave','happy')],
+             gran=[k(0,3.6,.6,'walk','happy'),k(.6,1.6,.6,'idle','happy'),k(1,1.6,.6,'idle','happy')]),dict(dad=fixed(0),mum=fixed(40),gran=fixed(9000)),fx=[(.1,'ding')]),
      shot('mum',"Morning!",[(0,'close','mum')],dict(mum=still(0,0,'wave','happy')),dict(mum=lambda u:40 if u<.4 else 39),fx=[(.4,'cash')]),
-     shot('n',"Dad has not finished a sentence since March.",[(0,'low','dad'),(.6,'face','dad')],dict(dad=still(0,0,'point','sad')),dict(dad=fixed(0)),fx=[(.6,'thud')]),
+     shot('n',"Dad has not finished a sentence since March.",[(0,'low','dad'),(.6,'face','dad')],dict(dad=still(0,0,'point','sad')),D0,fx=[(.6,'thud')]),
      shot('n',"So at dinner, we just point.",[(0,'wide','dad'),(.55,'side','dad')],
         dict(dad=still(0,.4,'point','angry'),mum=still(-1.5,.3,'point','scared'),toby=still(1.4,.1,'point','happy')),dict(dad=fixed(0),mum=fixed(39),toby=fixed(3)),place='kitchen',fx=[(.1,'boing')]),
-     shot('mum',"Salt?",[(0,'face','mum')],dict(mum=still(0,0,'talk','scared')),dict(mum=lambda u:39 if u<.35 else 38),place='kitchen',fx=[(.35,'cash')]),
-     shot('n',"Only rich people never shut up.",[(0,'push','rich'),(.5,'low','rich')],dict(rich=[k(0,-2.6,0,'walk','smug'),k(.6,0,0,'talk','smug'),k(1,0,0,'talk','smug')]),
+     shot('n',"Only rich people never shut up.",[(0,'push','rich'),(.5,'low','rich')],dict(rich=[k(0,-2.8,0,'walk','smug'),k(.6,0,0,'talk','smug'),k(1,0,0,'talk','smug')]),
         dict(rich=drop(2000000,1999994)),place='shop',fx=[(0,'ding')]),
-     shot('rich',"Lovely weather. So lovely. Truly, lovely, lovely weather.",[(0,'close','rich'),(.45,'wide','rich'),(.75,'face','rich')],
-        dict(rich=still(0,0,'talk','happy'),dad=still(-1.7,.6,'idle','angry')),dict(rich=drop(1999994,1999985),dad=fixed(0)),place='shop',fx=[(.2,'cash'),(.45,'cash'),(.7,'cash')]),
+     shot('rich',"Lovely weather. Truly, lovely, lovely weather.",[(0,'close','rich'),(.5,'wide','rich')],
+        dict(rich=still(0,0,'talk','happy'),dad=still(-1.7,.6,'idle','angry')),dict(rich=drop(1999994,1999987),dad=fixed(0)),place='shop',fx=[(.2,'cash'),(.55,'cash')]),
      shot('gran',"Now, let me tell you about my childhood.",[(0,'wide','gran'),(.5,'crash','gran')],
         dict(gran=still(0,0,'talk','happy'),toby=[k(0,-3.5,0,'run','scared'),k(.8,-1.3,0,'idle','scared'),k(1,-1.3,0,'idle','scared')]),dict(gran=drop(9000,8992),toby=fixed(3)),fx=[(.5,'boing')]),
-     shot('toby',"Grandma, stop!",[(0,'crash','toby'),(.62,'face','toby')],dict(toby=still(0,0,'reach','scared'),gran=still(1.5,.4,'talk','happy')),dict(toby=lambda u:3 if u<.3 else (2 if u<.6 else 1),gran=fixed(8992)),fx=[(.3,'cash'),(.6,'cash')]),
-     shot('n',"That was my inheritance.",[(0,'side','toby'),(.5,'face','toby')],dict(toby=still(0,0,'idle','sad'),gran=still(1.6,.2,'talk','happy',yaw=.8)),dict(toby=fixed(1),gran=drop(8992,7400)),fx=[(0,'thud'),(.5,'cash')]),
+     shot('toby',"Grandma, stop! That's my inheritance!",[(0,'crash','toby'),(.55,'face','toby')],dict(toby=still(0,0,'reach','scared'),gran=still(1.5,.4,'talk','happy')),dict(toby=lambda u:3 if u<.2 else (2 if u<.5 else 1),gran=drop(8992,7400)),fx=[(.2,'cash'),(.5,'cash')]),
      shot('n',"Then she started talking in her sleep.",[(0,'bed','gran')],dict(gran=still(-1.0,0,'bed','happy'),toby=still(-.55,1.15,'idle','scared',yaw=.35)),
         dict(gran=drop(7400,4100),toby=fixed(1)),place='bedroom',fx=[(0,'riser'),(.6,'cash')]),
-     shot('n',"So now I charge her rent for listening.",[(0,'push','toby'),(.55,'crane','toby')],
-        dict(toby=still(-.7,0,'point','happy'),gran=still(1.0,.2,'idle','scared')),dict(toby=drop(1,6400),gran=drop(4100,1000)),fx=[(.1,'cash'),(.4,'cash'),(.7,'cash')]),
-     shot('n',"What would you never pay to say?",[(0,'group','dad')],dict(dad=still(0,0,'wave','happy'),mum=still(-1.3,.3,'wave','happy'),toby=still(1.0,0,'cheer','happy'),gran=still(2.0,.5,'idle','sad')),
-        dict(dad=fixed(0),mum=fixed(38),toby=fixed(6400),gran=fixed(1000)),hold=.7),
+     shot('n',"So I charged her rent for listening. I got rich.",[(0,'push','toby'),(.55,'low','toby')],
+        dict(toby=[k(0,-.7,0,'point','happy'),k(.55,-.7,0,'cheer','happy'),k(1,-.7,0,'cheer','happy')],gran=still(1.0,.2,'idle','scared')),dict(toby=drop(1,6400),gran=drop(4100,1000)),fx=[(.1,'cash'),(.4,'cash'),(.7,'cash')]),
+     # the reason
+     shot('n',"Then Mom told me why Dad has nothing.",[(0,'side','toby'),(.5,'face','toby')],
+        dict(toby=still(0,0,'idle','scared'),mum=[k(0,2.8,.2,'walk','sad'),k(.6,1.3,.2,'idle','sad'),k(1,1.3,.2,'idle','sad')]),dict(toby=fixed(6400),mum=fixed(38)),place='kitchen'),
+     shot('mum',"In March, you got really sick.",[(0,'face','mum')],dict(mum=still(0,0,'talk','sad')),dict(mum=words(38,6)),place='kitchen',hold=.45),
+     shot('mum',"He read to you every night, until you woke up.",[(0,'bed','toby'),(.55,'push','dad')],
+        dict(toby=still(-.7,0,'bed','sad'),dad=still(.1,1.05,'read','sad')),dict(dad=drop(5000,0)),place='bedroom',props=book,hold=1.1,fx=[(.85,'thud')]),
+     # payoff
+     shot('n',"So I gave him everything.",[(0,'two',(0,0,0,1)),(.62,'push','dad')],dict(toby=still(-1.2,0,'give','happy',yaw=-1.0),dad=still(1.1,0,'idle','scared',yaw=.6)),
+        dict(toby=drop(6400,0),dad=lambda u:6400*min(1,u*1.15)),props=coins,hold=.9,fx=[(.1,'riser'),(.6,'ding')]),
+     shot('dad',"I... love... you... kid.",[(0,'face','dad')],dict(dad=still(0,0,'talk','happy')),dict(dad=words(6400,4)),rate=.78,hold=.6),
+     shot('n',"I couldn't say it back. I had zero.",[(0,'close','toby')],dict(toby=still(0,0,'idle','sad')),dict(toby=fixed(0)),hold=.4),
+     shot('n',"Good thing hugs are still free.",[(0,'wide','dad'),(.45,'push','dad')],
+        dict(toby=[k(0,-1.5,0,'run','happy'),k(.4,-.42,0,'hug','happy',yaw=-1.15),k(1,-.42,0,'hug','happy',yaw=-1.15)],dad=still(.34,0,'hug','happy',yaw=1.15)),
+        dict(toby=fixed(0),dad=fixed(6396)),props=hearts,hold=1.2,fx=[(.4,'ding')]),
+     shot('n',"Who would you spend your words on?",[(0,'group','dad')],dict(dad=still(0,0,'wave','happy'),mum=still(-1.3,.3,'wave','happy'),toby=still(1.0,0,'cheer','happy'),gran=still(2.0,.5,'idle','happy')),
+        dict(dad=fixed(6396),mum=fixed(20),toby=fixed(0),gran=fixed(1000)),hold=1.0),
     ]
 def grade(buf,seed):
     a=buf[...,:3].astype(np.int16); m=(a.sum(axis=2,keepdims=True)//3); buf[...,:3]=np.clip(m+(a-m)*9//8,0,255).astype(np.uint8)
