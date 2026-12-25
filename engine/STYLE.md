@@ -17,6 +17,10 @@ better footsteps and foley; short music sting.
 
 ## Log (video id: upgrade added)
 
+- story01: (1) heads turn towards whoever is speaking (kit.py, automatic; set sh['look'] for narrator shots).
+  (2) Dad's habit: he answers everything with a thumbs up. Keep as a running gag, not in every video.
+  Also new: kit/look.py shares the current detailed look (cast, sets, street life, group-chat card). Start new videos
+  with `from look import *` and call look.install(g) first in setup(g); copy kit/v_story01.py.
 
 ## Audience (2026-12-25)
 The user said not to prioritise kids. Write for teens and adults (work, rent, bosses, group chats), clean, no childish songs or lessons.

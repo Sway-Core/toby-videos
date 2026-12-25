@@ -60,7 +60,7 @@ def setup(g):
         for side,(a,b) in ((-1,aL),(1,aR)):
             A=xf(*B,(side*.49,.68,0),rz(side*b)@rx(-a))
             m.box(A,(.31,.42,.33),(0,-.14,0),c['coat'],.035); m.box(A,(.3,.36,.32),(0,-.52,0),F.SKIN,.035); m.box(A,(.318,.05,.338),(0,-.35,0),c['coat']*.8,.01)
-        Hd=xf(*B,(0,.77,0),ry(turn)@rx(torso*.8+head))
+        Hd=xf(*B,(0,.77,0),ry(turn+F.GAZE.get(who,0))@rx(torso*.8+head))
         m.box(Hd,(.16,.08,.16),(0,.03,0),F.SKIN*.92,.03)
         m.box(Hd,(.55,.53,.50),(0,.325,0),F.SKIN,.19)
         f=-.252; ink=M(28,20,22); blink=(t*.8+ph*.37)%2.9<.11 or pose=='bed'

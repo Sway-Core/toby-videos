@@ -57,6 +57,7 @@ CAST={
 }
 
 TALK={}
+GAZE={}   # extra head turn per character, set by kit.py so heads face the speaker
 def character(m,who,x,z,t,pose='skate',mood='ok',yaw=0,y=0,ph=0,scarf=True,pack=0,lean=0):
     c=CAST[who]; s=c['s']
     w=t*4.2+ph; sw=math.sin(w)
@@ -109,7 +110,7 @@ def character(m,who,x,z,t,pose='skate',mood='ok',yaw=0,y=0,ph=0,scarf=True,pack=
             move=1 if pose=='skate' else .25
             py-=.01+.085*(1-move); pz+=.15*move+.02; px+=fl*.4
             m.box(B,(.17,.1,.19),(px,py+fl,pz),RED,.04)
-    Hd=xf(*B,(0,.77,0),rx(torso*.8-lean*.5+head))
+    Hd=xf(*B,(0,.77,0),ry(GAZE.get(who,0))@rx(torso*.8-lean*.5+head))
     m.box(Hd,(.56,.54,.52),(0,.29,0),SKIN,.17)
     f=-.262
     eh=.13 if mood=='scared' else (.035 if mood=='happy' else .095)

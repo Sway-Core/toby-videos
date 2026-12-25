@@ -122,10 +122,18 @@ def camera(kind,p,v):
     return eye,at,f
 camera=getattr(script,'camera',camera)
 def render(i,kf,buf):
-    sh=SH[i]; n=FR[i]; u=kf/max(1,n-1); t=float(START[i])+kf/FPS; sec=kf/FPS
+    sh=SH[i]; n=FR[i]; u=kf/max(1,n-1); t=float(START[i])+kf/FPS; sec=sec_=kf/FPS
     a=AU[i][0]; j=int(sec*SR); w=a[j:j+800]; F.TALK.clear()
     if sh['who']!='n': F.TALK[sh['who']]=0 if len(w)<10 else min(1,float(np.sqrt(np.mean(w**2)))*7)
     m=F.Mesh(); parts=[]; pos={}
+    F.GAZE.clear(); look=sh.get('look') or (sh['who'] if sh['who']!='n' else None)
+    if look in sh['act']:   # heads turn towards whoever is speaking (or sh['look'])
+        tx,tz=state(sh['act'][look],u)[:2]
+        for name,keys in sh['act'].items():
+            x,z,_,yaw,pose,_=state(keys,u)
+            if name==look or pose in('bed','run','walk','hug','read'): continue
+            rel=(math.atan2(-(tx-x),-(tz-z))-(yaw-(1.05 if pose=='sit' else 0))+PI)%(2*PI)-PI
+            if abs(rel)<2.4: F.GAZE[name]=max(-.75,min(.75,rel))*sm(sec_/.35)
     for name,keys in sh['act'].items():
         x,z,y,yaw,pose,mood=state(keys,u); s=F.CAST[name]['s']
         if pose=='sit': yaw-=1.05
