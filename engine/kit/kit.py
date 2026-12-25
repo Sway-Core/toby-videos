@@ -120,6 +120,7 @@ def camera(kind,p,v):
     elif kind=='side': eye,at=(x+4.6-1.6*e,1.8,z-4.2+.8*e),(x,max(.9,hy*.75),z)
     elif kind=='crash': eye,at,f=(x+.5,hy+.25,z-5.6),(x,hy-.15,z),1500+900*q+220*e
     return eye,at,f
+camera=getattr(script,'camera',camera)
 def render(i,kf,buf):
     sh=SH[i]; n=FR[i]; u=kf/max(1,n-1); t=float(START[i])+kf/FPS; sec=kf/FPS
     a=AU[i][0]; j=int(sec*SR); w=a[j:j+800]; F.TALK.clear()
@@ -182,11 +183,12 @@ def main():
             if hand: RAW.update(key=key,buf=buf.copy())
         if hand: script.grade(buf,i*997+kf//2)
         surf.mark_dirty(); sh=SH[i]; sec=kf/FPS
+        if getattr(script,'CAPTIONS_ON_TOP',False) and sh.get('over'): sh['over'](surf,sec,kf/max(1,FR[i]-1)); surf.flush()
         if hand: script.captions(surf,dict(sh,col_who=F.VOICES[sh['who']][2]),sec,AU[i][1])
         else: F.captions(surf,dict(who=sh['who']),kf,AU[i][1])
         if sh['pop'] and not hand: text(surf,sh['pop'],220,sh['col'],125,1+.55*max(0,1-sec/.14))
         if sh.get('tag'): text(surf,sh['tag'],400,(.4,1,.45),95,1+.3*max(0,1-sec/.2),.07)
-        if sh.get('over'): sh['over'](surf,sec,kf/max(1,FR[i]-1)); surf.flush()
+        if not getattr(script,'CAPTIONS_ON_TOP',False) and sh.get('over'): sh['over'](surf,sec,kf/max(1,FR[i]-1)); surf.flush()
         if sh.get('nxt') and sec>.8: text(surf,sh['nxt'],330,(1,.85,.2),90)
     if mode=='stills':
         for a in sys.argv[3:]:

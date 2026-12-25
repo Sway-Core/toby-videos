@@ -21,3 +21,6 @@ better footsteps and foley; short music sting.
 ## Audience (2026-12-25)
 The user said not to prioritise kids. Write for teens and adults (work, rent, bosses, group chats), clean, no childish songs or lessons.
 Upload as not made for kids. If a story comes out aimed at children, rewrite it rather than upload it that way.
+
+## Voices (2026-12-25)
+The user found the voices robotic. Never pitch-shift or heavily compress a voice (pitch 1.0, light EQ only). Prefer am_michael, af_heart, am_fenrir, am_puck, bf_emma at speed 0.95-1.15. kit/v_words.py shows the settings.

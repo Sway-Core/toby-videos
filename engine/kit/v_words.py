@@ -1,0 +1,215 @@
+# Style test: one-word captions, money counters over heads, richer street and outfits
+HANDMADE=True
+CAPTIONS_ON_TOP=True
+FRAMERATE=60
+VIG,FOCUS=.16,1.8
+NAME="Every Word Costs A Dollar v2"
+def setup(g):
+    globals().update(g)
+    global SH
+    import style
+    g['script'].mix=style.mix
+    for who_,v_,sp_ in (('n','am_michael',1.12),('mum','af_heart',1.08),('gran','bf_emma',.98),('toby','am_puck',1.14),('dad','am_fenrir',1.05)):
+        F.VOICES[who_]=({v_:1},sp_,(1,1,1),1.0,'highpass=f=60,equalizer=f=3000:t=q:w=1:g=1.5')
+    M=F.rgb
+    def character(m,who,x,z,t,pose='idle',mood='ok',yaw=0,y=0,ph=0,scarf=False,pack=0,lean=0):
+        c=F.CAST[who]; s=c['s']; rx,ry,rz,xf=F.rx,F.ry,F.rz,F.xf
+        legL=legR=0; aL=aR=(0,.04); torso=0; bob=math.sin(t*2.2+ph)*.012; head=math.sin(t*1.3+ph)*.03; turn=math.sin(t*.9+ph)*.10
+        if pose in('walk','run'):
+            v=1.5 if pose=='run' else 1; w=t*6.5*v+ph; sw=math.sin(w); legL=sw*.6*v; legR=-sw*.6*v; aL=(-sw*.6*v,.05); aR=(sw*.6*v,.05); bob=abs(math.cos(w))*.06; torso=.06*v
+        elif pose=='talk': aR=(-.8+math.sin(t*5)*.35,.2); aL=(-.15+math.sin(t*3.1)*.15,.08); head+=math.sin(t*6)*.06
+        elif pose=='point': aR=(-1.5,.02); torso=.08
+        elif pose=='reach': aL=aR=(-1.5,.06); torso=.22
+        elif pose=='cheer': aL=aR=(0,2.75); bob=abs(math.sin(t*7+ph))*.12
+        elif pose=='wave': aR=(0,2.5+math.sin(t*9)*.4)
+        T=((ry(yaw)*s).astype(np.float32),np.array((x,y+bob*s,z),np.float32))
+        for side,a in ((-1,legL),(1,legR)):
+            L=xf(*T,(side*.16,.78,0),rx(a))
+            m.box(L,(.31,.72,.33),(0,-.34,0),c['legs'],.035); m.box(L,(.325,.14,.37),(0,-.71,-.02),c.get('shoe',M(52,36,30)),.04)
+        B=xf(*T,(0,.78,0),rx(-torso))
+        m.box(B,(.66,.76,.35),(0,.38,0),c['coat'],.035)
+        m.box(B,(.665,.07,.355),(0,.02,0),c.get('belt',M(48,34,28)),.01)
+        fz=-.178
+        kind=c.get('pattern')
+        if kind=='plaid':
+            for i in (-.22,-.07,.08,.23): m.box(B,(.028,.68,.008),(i,.4,fz),M(236,208,160),.002)
+            for j in (.16,.34,.52,.68): m.box(B,(.655,.028,.008),(0,j,fz-.003),M(96,34,40),.002)
+        elif kind=='flower':
+            r=random.Random(3)
+            for i in range(30):
+                px,py=r.uniform(-.29,.29),r.uniform(.07,.7); col=M(*r.choice([(250,130,165),(255,238,140),(250,250,250)]))
+                m.box(B,(.05,.05,.008),(px,py,fz),col,.012,rz(.8)); m.box(B,(.018,.018,.008),(px,py,fz-.005),M(255,190,40),.004)
+        elif kind=='knit':
+            for j in range(8): m.box(B,(.655,.035,.008),(0,.1+j*.085,fz),c['coat']*1.18,.002)
+        else:
+            m.box(B,(.02,.66,.008),(0,.38,fz),c['coat']*.72,.002); m.box(B,(.17,.14,.008),(.17,.46,fz),c['coat']*.85,.01)
+            for j in (.2,.36,.52): m.box(B,(.04,.04,.012),(-.05,j,fz),M(245,245,240),.015)
+        for i in (-1,1): m.box(B,(.17,.07,.02),(i*.1,.73,fz),c.get('collar',M(245,240,232)),.01,rz(-i*.5))
+        for side,(a,b) in ((-1,aL),(1,aR)):
+            A=xf(*B,(side*.49,.68,0),rz(side*b)@rx(-a))
+            m.box(A,(.31,.42,.33),(0,-.14,0),c['coat'],.035); m.box(A,(.3,.36,.32),(0,-.52,0),F.SKIN,.035); m.box(A,(.318,.05,.338),(0,-.35,0),c['coat']*.8,.01)
+        Hd=xf(*B,(0,.77,0),ry(turn)@rx(torso*.8+head))
+        m.box(Hd,(.16,.08,.16),(0,.03,0),F.SKIN*.92,.03)
+        m.box(Hd,(.55,.53,.50),(0,.325,0),F.SKIN,.19)
+        f=-.252; ink=M(28,20,22); blink=(t*.8+ph*.37)%2.9<.11
+        for side in (-1,1):
+            ex=side*.105; eh=.022 if blink else (.125 if mood=='scared' else .105)
+            if mood=='happy' and not blink:
+                for i,d in ((-1,-.014),(0,.012),(1,-.014)): m.box(Hd,(.034,.028,.012),(ex+i*.028,.36+d,f),ink,.012)
+            else:
+                m.box(Hd,(.066,eh,.016),(ex,.36,f),ink,.031)
+                if not blink: m.box(Hd,(.022,.026,.008),(ex+.012,.385,f-.009),M(255,255,255),.008,emis=1)
+            br={'angry':.38,'scared':-.34,'sad':-.36,'smug':.22*side}.get(mood,0)
+            m.box(Hd,(.12,.024,.012),(ex,.465+(.028 if mood=='scared' else 0),f),c['hair']*.55,.008,rz(side*br))
+            m.box(Hd,(.07,.035,.008),(side*.175,.25,f+.012),M(236,150,132),.014)
+        op=F.TALK.get(who,0)
+        if op>.05 or mood=='scared':
+            h=.14 if mood=='scared' else .035+.11*op
+            m.box(Hd,(.13,h,.016),(0,.19-h*.2,f),M(70,24,30),min(.05,h*.45)); m.box(Hd,(.08,h*.3,.008),(0,.19-h*.55,f-.009),M(225,100,105),.01); m.box(Hd,(.095,.022,.008),(0,.19+h*.2,f-.009),M(250,250,250),.004)
+        else:
+            curve={'happy':1,'smug':.6,'sad':-.8,'angry':-.5}.get(mood,.35)
+            for i in range(-3,4):
+                m.box(Hd,(.036,.022,.012),(i*.027,.185+curve*(i*i)*.0052-curve*.02,f),ink,.009,rz(curve*i*.16))
+        hr=c['hair']; r=random.Random(sum(map(ord,who)))
+        long_=c.get('long'); curly=c.get('curly')
+        m.box(Hd,(.58,.16,.54),(0,.585,.02),hr,.07); m.box(Hd,(.58,.40,.13),(0,.40,.235),hr,.05)
+        for side in (-1,1): m.box(Hd,(.07,.24,.34),(side*.275,.45,.08),hr,.03)
+        if curly:
+            for i in range(46):
+                a=r.uniform(0,6.28); h=r.uniform(.52,.7); rad=.27*math.cos((h-.52)*4)
+                p=(math.cos(a)*rad,h,math.sin(a)*rad*.9+.04)
+                if p[2]<-.17 and h<.56: continue
+                m.box(Hd,(.15,.15,.15),p,hr*r.uniform(.92,1.08),.072)
+        else:
+            for i in range(30):
+                px,pz=r.uniform(-.25,.25),r.uniform(-.2,.26)
+                m.box(Hd,(r.uniform(.08,.13),r.uniform(.05,.08),r.uniform(.22,.34)),(px,.64+r.uniform(-.01,.05),pz),hr*r.uniform(.88,1.18),.028,ry(r.uniform(-.5,.5))@rx(r.uniform(-.45,.2))@rz(-px*1.2))
+            for i in range(6):   # swept fringe
+                m.box(Hd,(.13,.1,.11),(-.23+i*.09,.575-abs(i-2)*.008,f+.01),hr*r.uniform(.9,1.15),.03,rz(-.45+r.uniform(-.1,.1)))
+        if long_:
+            m.box(Hd,(.6,.62,.14),(0,.2,.27),hr,.07)
+            for side in (-1,1): m.box(Hd,(.1,.6,.22),(side*.29,.22,.1),hr,.05,rz(side*.07))
+        if c.get('bun'): m.box(Hd,(.26,.26,.26),(0,.74,.18),hr,.125)
+        if c.get('glasses'):
+            gc=M(120,88,60)
+            for side in (-1,1):
+                ex=side*.11
+                for dx,dy,ww,hh in ((0,.082,.17,.018),(0,-.082,.17,.018),(-.085,0,.018,.17),(.085,0,.018,.17)): m.box(Hd,(ww,hh,.014),(ex+dx,.36+dy,f-.018),gc,.006)
+            m.box(Hd,(.06,.018,.014),(0,.38,f-.018),gc,.006)
+    F.character=character
+    def av(coat,legs,hair,s,**kw): d=K(coat,(255,255,255),legs,hair,s); d.update(kw); return d
+    F.CAST['dad']=av((178,62,58),(208,188,150),(92,58,34),1.12,pattern='plaid')
+    F.CAST['mum']=av((232,104,152),(72,86,140),(156,70,34),1.0,pattern='knit',long=True,shoe=M(245,245,245))
+    F.CAST['gran']=av((104,104,178),(86,74,96),(222,222,230),.97,pattern='flower',curly=True,bun=True,glasses=True)
+    F.CAST['toby']=av((96,186,62),(52,76,128),(66,40,24),.8,glasses=True,shoe=M(245,245,245))
+    def street():
+        o=[]; c=lambda s,p,col,e=0:F.cube(o,s,p,col,e); r=random.Random(5)
+        def tri(a,b,d,col):
+            a,b,d=(np.array(v,np.float32) for v in (a,b,d)); n=np.cross(b-a,d-a); n/=np.linalg.norm(n)
+            if n[1]<0: n=-n
+            o.append(np.array([np.concatenate([p,n,col,[0]]) for p in (a,b,d)],np.float32))
+        c((60,.2,26),(0,-.094,-13.1),M(82,86,96))
+        for _ in range(2600):   # asphalt grain
+            c((r.uniform(.03,.08),.006,r.uniform(.03,.08)),(r.uniform(-13,13),.008,r.uniform(-9,-.1)),M(82,86,96)*r.uniform(.72,1.38))
+        for i in range(-10,11): c((1.0,.012,.12),(i*2.1,.014,-3.4),M(244,206,70))
+        c((60,.2,.18),(0,-.06,-.05),M(150,148,146))
+        for i in range(-24,25):
+            for j in range(2): c((.97,.2,.97),(i,-.08,.55+j),M(204,198,188)*r.uniform(.93,1.05))
+        c((60,.2,14),(0,-.092,9),M(84,142,54))
+        for _ in range(3200):   # grass blades
+            h=r.uniform(.04,.14); c((.022,h,.022),(r.uniform(-12,12),h/2,r.triangular(2.1,8.0,2.1)),M(84,142,54)*r.uniform(.75,1.65))
+        for hx,wall,roof in ((-8.6,(206,120,96),(86,62,66)),(-2.2,(152,188,152),(92,96,112)),(4.4,(226,204,160),(150,72,60)),(10.8,(132,168,196),(70,72,86))):
+            base=M(*wall); front=8.6
+            c((5.0,3.0,1.6),(hx,1.5,front+.85),base*.93)
+            for row in range(14): c((5.04,.17,.08),(hx,.13+row*.215,front),base*(1.06 if row%2 else .96))
+            for k_ in range(9):
+                w=5.7*(1-k_/9.5); c((w,.2,1.9),(hx,3.08+k_*.18,front+.75),M(*roof)*(1.05 if k_%2 else .92))
+            for wx in (-1.45,1.45):
+                c((1.1,1.1,.1),(hx+wx,1.75,front-.08),M(248,246,240)); c((.9,.9,.08),(hx+wx,1.75,front-.13),M(118,178,228),.25)
+                c((.05,.9,.08),(hx+wx,1.75,front-.17),M(248,246,240)); c((.9,.05,.08),(hx+wx,1.75,front-.17),M(248,246,240))
+                c((1.1,.18,.24),(hx+wx,1.05,front-.14),M(130,84,50))
+                for f_ in range(14): c((.1,.1,.1),(hx+wx-.48+r.random()*.96,1.18+r.random()*.1,front-.2),M(*r.choice([(240,90,130),(250,220,80),(190,120,240),(250,250,250)])),.12)
+            c((1.05,1.95,.08),(hx,.97,front-.07),M(248,246,240)); c((.85,1.8,.08),(hx,.9,front-.12),M(128,76,44))
+            for pl in range(4): c((.02,1.8,.01),(hx-.3+pl*.2,.9,front-.165),M(96,56,32))
+            c((.09,.09,.08),(hx+.27,.9,front-.19),M(255,205,70),.4)
+        for tx,tz,h in [(r.uniform(-16,16),r.uniform(11.5,15),r.uniform(4.6,7.2)) for _ in range(26)]+[(-5.4,7.2,3.8),(1.1,7.6,4.2),(7.7,7.0,3.6)]:   # pines
+            c((.28,1.0,.28),(tx,.5,tz),M(104,74,48))
+            for tier in range(4):
+                y0=.7+tier*h*.17; rad=(1.25-.22*tier)*h/5; top=(tx,y0+h*.3,tz); col=M(40,104,66)*r.uniform(.85,1.2)
+                pts=[(tx+math.cos(a)*rad,y0,tz+math.sin(a)*rad) for a in np.linspace(0,6.283,10)]
+                for i in range(9): tri(pts[i],pts[i+1],top,col*r.uniform(.93,1.08))
+        for x in range(-30,31): c((.09,.55,.07),(x*.34,.28,6.4),M(246,242,232))
+        c((20.4,.07,.04),(0,.4,6.44),M(246,242,232))
+        for x in (-7,-3.4,3.0,6.2):
+            for _ in range(26): s_=r.uniform(.18,.34); c((s_,s_,s_),(x+r.uniform(-.55,.55),r.uniform(.1,.48),5.9+r.uniform(-.2,.2)),M(56,128,56)*r.uniform(.8,1.35))
+        c((.14,4.6,.14),(-4.0,2.3,1.9),M(120,126,140)); c((.9,.1,.12),(-3.6,4.55,1.9),M(120,126,140)); c((.34,.14,.22),(-3.2,4.48,1.9),M(255,240,190),.6)
+        c((.1,.8,.1),(3.2,.4,1.9),M(130,90,60)); c((.55,.34,.36),(3.2,.95,1.9),M(196,62,62)); c((.04,.26,.06),(3.5,1.14,1.9),M(250,200,60))
+        for y_,z_ in ((5.2,10),(5.7,10.4)): c((40,.02,.02),(0,y_,z_),M(30,30,36))
+        return np.concatenate(o)
+    g['YARD']=street()
+    def camera(kind,p,v):
+        x,y,z,s=p; e=g['sm'](v); q=1-(1-min(1,v*3.5))**3
+        if kind=='crane': return (x-1.4+1.4*e,4.4-2.6*q,z-7.6+1.2*e),(x,1.05,z),1700
+        if kind=='push': return (x+.9-.9*e,1.55,z-5.8+1.7*e),(x,1.38*s+y,z),1800
+        if kind=='wide': return (x-1.3+1.1*e,2.0,z-6.8+1.0*e),(x,1.35,z),1750
+        if kind=='group': return (x+1.2-1.2*e,2.1,z-9.0+1.2*e),(x+.35,1.4,z),1780
+        if kind=='face': return (x+.35-.5*e,1.82*s+y,z-2.5+.35*e),(x,1.72*s+y,z),1850
+        if kind=='close': return (x+.5-.9*e,1.8*s+y,z-3.5+.55*e),(x,1.6*s+y,z),1850
+        if kind=='low': return (x+1.1-1.7*e,.5,z-4.0+.8*e),(x,1.3*s+y,z),1600
+        if kind=='side': return (x+3.4-1.2*e,1.7,z-3.6+.6*e),(x,1.25*s+y,z),1700
+        return (x+.3,1.75*s+y,z-4.4),(x,1.55*s+y,z),1400+800*q+200*e
+    g['script'].camera=camera
+    def money(values,extra=None):
+        def over(surf,sec,u):
+            sh=over.sh; q=max(i for i in range(len(sh['cuts'])) if sh['cuts'][i][0]<=u+1e-9); u0,kind,tg=sh['cuts'][q]; u1=sh['cuts'][q+1][0] if q+1<len(sh['cuts']) else 1
+            P={}
+            for n,keys in sh['act'].items():
+                x,z,y,_,_,_=g['state'](keys,u); P[n]=(x,y,z,F.CAST[n]['s'])
+            eye,at,foc=g['camera'](kind,P[tg],(u-u0)/max(.01,u1-u0))
+            eye,at=np.array(eye,float),np.array(at,float); nz=lambda a:a/np.linalg.norm(a)
+            fw=nz(at-eye); rt=nz(np.cross((0,1,0),fw)); up=np.cross(fw,rt); cr=cairo.Context(surf); cr.select_font_face("Poppins",0,1)
+            for n,fn in values.items():
+                x,y,z,s=P[n]; d=np.array((x,y+1.2*s,z-.24*s),float)-eye; zc=d@fw
+                if zc<.5: continue
+                sx=540+foc*(d@rt)/zc; sy=g['H']*.46-foc*(d@up)/zc
+                txt=f"{int(fn(u)):,}"; unit=foc*.36*s/zc; size=unit*.55
+                size=min(size,unit*2.1/max(1,len(txt))*.95+unit*.1); cr.set_font_size(size); e=cr.text_extents(txt); w,h=max(e[2]+size*.55,unit*.95),size*1.3
+                rad=h*.28
+                cr.new_sub_path()
+                for cx,cy,a0 in ((sx+w/2-rad,sy-h/2+rad,-1.5708),(sx+w/2-rad,sy+h/2-rad,0),(sx-w/2+rad,sy+h/2-rad,1.5708),(sx-w/2+rad,sy-h/2+rad,3.1416)): cr.arc(cx,cy,rad,a0,a0+1.5708)
+                cr.close_path(); cr.set_source_rgb(.03,.13,.12); cr.fill_preserve()
+                col=(.36,1,.72) if fn(u)>0 else (1,.36,.36); cr.set_source_rgb(*col); cr.set_line_width(max(3,size*.08)); cr.stroke()
+                cr.move_to(sx-e[2]/2-e[0],sy-e[3]/2-e[1]); cr.show_text(txt)
+            surf.flush()
+        return over
+    def shot(who,line,cuts,act,values,**kw):
+        d=S(who,line,cuts,act,None,set='yard',hold=kw.pop('hold',.12),**kw); o=money(values); o.sh=d; d['over']=o; return d
+    fixed=lambda v:lambda u:v
+    drop=lambda a,b:lambda u:a+(b-a)*min(1,u*1.15)
+    SH=[
+     shot('n',"In my town, every word costs one dollar.",[(0,'crane','dad'),(.55,'push','dad')],
+        dict(dad=still(0,0,'idle','scared'),mum=still(-1.6,.5,'wave','happy'),gran=still(1.6,.6,'idle','happy')),dict(dad=fixed(0),mum=fixed(40),gran=fixed(9000)),fx=[(0,'ding')]),
+     shot('mum',"Morning!",[(0,'close','mum')],dict(mum=still(0,0,'wave','happy')),dict(mum=lambda u:40 if u<.4 else 39),fx=[(.4,'cash')]),
+     shot('n',"Dad has not finished a sentence since March.",[(0,'low','dad'),(.6,'close','dad')],dict(dad=still(0,0,'point','sad')),dict(dad=fixed(0)),fx=[(.6,'thud')]),
+     shot('gran',"Now, let me tell you about my childhood.",[(0,'wide','gran'),(.5,'crash','gran')],
+        dict(gran=still(0,0,'talk','happy'),toby=[k(0,-3.5,0,'run','scared'),k(.8,-1.3,0,'idle','scared'),k(1,-1.3,0,'idle','scared')]),dict(gran=drop(9000,8992),toby=fixed(3)),fx=[(.5,'boing')]),
+     shot('toby',"Grandma, stop!",[(0,'crash','toby'),(.62,'face','toby')],dict(toby=still(0,0,'reach','scared'),gran=still(1.5,.4,'talk','happy')),dict(toby=lambda u:3 if u<.3 else (2 if u<.6 else 1),gran=fixed(8992)),fx=[(.3,'cash'),(.6,'cash')]),
+     shot('n',"That was my inheritance.",[(0,'side','toby'),(.5,'face','toby')],dict(toby=still(0,0,'idle','sad'),gran=still(1.6,.2,'talk','happy',yaw=.8)),dict(toby=fixed(1),gran=drop(8992,7400)),fx=[(0,'thud'),(.5,'cash')]),
+     shot('n',"So now I charge her rent for listening.",[(0,'push','toby'),(.55,'crane','toby')],
+        dict(toby=still(-.7,0,'point','happy'),gran=still(1.0,.2,'idle','scared')),dict(toby=drop(1,6400),gran=drop(7400,1000)),fx=[(.1,'cash'),(.4,'cash'),(.7,'cash')]),
+     shot('n',"What would you never pay to say?",[(0,'group','dad')],dict(dad=still(0,0,'wave','happy'),mum=still(-1.3,.3,'wave','happy'),toby=still(1.0,0,'cheer','happy'),gran=still(2.0,.5,'idle','sad')),
+        dict(dad=fixed(0),mum=fixed(39),toby=fixed(6400),gran=fixed(1000)),hold=.7),
+    ]
+def grade(buf,seed):
+    a=buf[...,:3].astype(np.int16); m=(a.sum(axis=2,keepdims=True)//3); buf[...,:3]=np.clip(m+(a-m)*9//8,0,255).astype(np.uint8)
+def captions(surf,sh,sec,seg):
+    line,a0,a1=seg[0]
+    for l,x,y in seg:
+        if sec>=float(x): line,a0,a1=l,x,y
+    a0,a1=float(a0),float(a1); ws=str(line).split(); tot=sum(len(w)+2 for w in ws); acc=0; pick=ws[-1]; start=a0
+    for w in ws:
+        if max(0,sec-a0)/(a1-a0)*tot<=acc+len(w)+2: pick=w; start=a0+acc/tot*(a1-a0); break
+        acc+=len(w)+2
+    txt=pick.strip('.,!?').lower() or pick
+    c=cairo.Context(surf); c.select_font_face("Poppins",0,1); size=122*(1+.16*max(0,1-(sec-start)/.1)); c.set_font_size(size); e=c.text_extents(txt)
+    c.set_line_join(1); c.move_to(540-e[2]/2-e[0],1400); c.text_path(txt); c.set_source_rgb(0,0,0); c.set_line_width(20); c.stroke_preserve(); c.set_source_rgb(1,1,1); c.fill(); surf.flush()
