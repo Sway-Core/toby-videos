@@ -1,11 +1,11 @@
 # Slow, steady upgrades
-Goal: feel more like a real cartoon each week, fun for kids and adults. No sudden jump: the look and cast stay recognisably the same.
+Goal: feel more like a real cartoon each week, for teens and adults. No sudden jump: the look and cast stay recognisably the same.
 
 Rules
 - Each new video adds ONE small upgrade (two at most) and keeps all earlier ones.
 - Read the log below first. Check stills before and after; if it looks worse, leave it out and say so.
 - Keep new shared details in kit/kit.py or sh/ so later videos get them automatically. Older video scripts must still run.
-- Humour: visual gags for kids, dry asides adults enjoy. Clean, nothing scary or crude.
+- Humour: dry, absurd, aimed at teens and adults; family friendly is fine but do not write for children. Clean, nothing scary or crude.
 - Characters grow slowly: one habit, catchphrase or running gag at a time.
 
 Backlog (pick in any order, add ideas)
@@ -17,6 +17,7 @@ better footsteps and foley; short music sting.
 
 ## Log (video id: upgrade added)
 
+
 ## Audience (2026-12-25)
-The user wants kids and adults. YouTube counts "mixed audience" as made for kids, so every video listed in the log below
-is uploaded with made for kids = yes, with no comment questions or firstCommentText (comments are off), unless the user decides otherwise.
+The user said not to prioritise kids. Write for teens and adults (work, rent, bosses, group chats), clean, no childish songs or lessons.
+Upload as not made for kids. If a story comes out aimed at children, rewrite it rather than upload it that way.
