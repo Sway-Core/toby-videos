@@ -24,8 +24,14 @@ Read STYLE.md before making any video.
 ## Growth rules (2026-12-25; goal 10M YouTube views, 10k subscribers)
 - Format: Toby, one new problem each time, it goes horribly wrong. Recurring cast.
 - First second: open mid-disaster with big on-screen text. No intro or logo.
-- 15-30 s, a new beat every 2-3 s, mostly visual jokes, simple words.
+- 15-30 s is a hard limit, a new beat every 2-3 s, mostly visual jokes, simple words. Run `kit.py <id> count` before
+  rendering; if it says more than 30 s, cut lines or shots and count again (weekly story excepted).
 - Last line runs back into the first shot so it loops. Replaces the "Send this to someone" ending.
+- Shot 1 shows the disaster itself, close up and already happening. Never open on Toby just standing or on setup.
+- Vary the set from video to video (not always the teal room) and keep the characters big in frame; few wide shots.
+- No "FOLLOW FOR MORE" card (leave nxt unset on the last shot): end on the line that loops.
+- Favour family problems. "Mum Thinks I'm A Chair" is the best so far (2026-12-25): make its follow-up next,
+  then follow-ups for Dad WiFi and Boss Grandma if their numbers hold up.
 - Weeks 1-4: rotate 5 story types and vary the hook: (1) something weird happens to Toby, (2) family,
   (3) school, (4) mystery, (5) what-if. After that, mostly variations of the best two.
 - A video far above the channel average after 24-48 h gets 3-5 follow-ups that week, numbered as a series.
