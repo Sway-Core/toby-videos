@@ -1,7 +1,11 @@
+import math
+from common import both
 def setup(g):
     globals().update(g)
     global SH
     R,G,C=R_,G_,C_
+    global SEAT
+    SEAT=g['SEAT']=.46   # sitters rest on top of Toby's lap instead of inside him
     def desk(c,u,t,pos):
         c((2.2,.14,.9),(.3,1.0,-.7),rgb(130,85,55))
         for x in (-.7,1.3): c((.14,1.0,.14),(x,.5,-.7),rgb(100,65,45))
@@ -42,4 +46,25 @@ def setup(g):
  S('n',"Send this to someone who owes you a chair.",[(0,'wide','toby'),(.5,'push','toby')],
    dict(toby=[k(0,0,0,'reach','sad'),k(1,0,0,'reach','sad')],mum=still(1.5,.4,'wave','happy',yaw=.6)),None,hold=1.2,nxt="FOLLOW FOR MORE",props=desk),
     ]
+    # a wooden chair strapped to Toby whenever he is sitting, so nobody sits on thin air
+    def chair(keys):
+        def p(c,u,t,pos):
+            x_,z_,y_,yaw,pose,mood=g['state'](keys,u)
+            if pose!='sit': return
+            x,y,z,s=pos['toby']; a=yaw-1.05; bx,bz=math.sin(a),math.cos(a); rx_,rz_=math.cos(a),-math.sin(a)
+            wood,dark=rgb(176,116,62),rgb(128,80,42)
+            def bit(side,back,h,size,col=wood): c((size[0],size[1],size[0]),(x+rx_*side+bx*back,h,z+rz_*side+bz*back),col)
+            for i in range(9):
+                for j in range(9): bit((i-4)*.095,(j-4)*.095+.02,.2,(.11,.08))   # seat
+            for side in (-.38,.38):
+                for back in (-.36,.4): bit(side,back,.09,(.11,.18),dark)        # legs
+                for i in range(12): bit(side,.42,.24+i*.1,(.11,.11),dark)       # back posts
+            for h in (.8,1.1,1.34):
+                for i in range(9): bit((i-4)*.095,.43,h,(.11,.12))              # back rails
+        return p
+    for sh in SH:
+        keys=sh['act'].get('toby',[])
+        if any(kk['pose']=='sit' for kk in keys):
+            old=sh.get('props')
+            sh['props']=both(chair(keys),old) if old else chair(keys)
 NAME="My Mum Bought Me Back"
