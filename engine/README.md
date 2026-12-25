@@ -32,6 +32,11 @@ Read STYLE.md before making any video.
 - No "FOLLOW FOR MORE" card (leave nxt unset on the last shot): end on the line that loops.
 - Favour family problems. "Mum Thinks I'm A Chair" is the best so far (2026-12-25): make its follow-up next,
   then follow-ups for Dad WiFi and Boss Grandma if their numbers hold up.
+- YouTube's inauthentic content policy names "characters repeatedly placed in the same situation with the same outcome"
+  and templated storylines: change the situation, structure, set and ending, not only the object that misbehaves.
+- Keep posts hours apart; never put several into the same few minutes.
+- YouTube confirmed a Shorts zero/low views bug on 2026-12-21. Before changing anything because one video has
+  no views, check its age (48 h+) and YouTube's known-issue posts.
 - Weeks 1-4: rotate 5 story types and vary the hook: (1) something weird happens to Toby, (2) family,
   (3) school, (4) mystery, (5) what-if. After that, mostly variations of the best two.
 - A video far above the channel average after 24-48 h gets 3-5 follow-ups that week, numbered as a series.
