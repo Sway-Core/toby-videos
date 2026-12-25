@@ -17,7 +17,6 @@ def setup(g):
             c=cairo.Context(surf); fr_=frac(u) if callable(frac) else frac
             c.set_source_rgb(0,0,0); c.rectangle(140,330,800,70); c.fill()
             c.set_source_rgb(*col); c.rectangle(150,340,780*fr_,50); c.fill()
-            c.select_font_face("Poppins",0,1); c.set_font_size(46); e=c.text_extents(label); c.move_to(540-e[2]/2,455); c.text_path(label); c.set_source_rgb(0,0,0); c.set_line_width(10); c.stroke_preserve(); c.set_source_rgb(1,1,1); c.fill()
         return f
     gran=bar("GRANDMA",1.0,(.95,.15,.2))
     SH=[
