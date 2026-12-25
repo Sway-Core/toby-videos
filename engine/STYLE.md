@@ -33,3 +33,4 @@ The user found the voices robotic. Never pitch-shift or heavily compress a voice
 - shyhouse: Toby's new trait, the deadpan stare: a slow head turn to camera, half-closed eyes, flat mouth
   (sh['stare']=('toby', u), best with a cut to 'face'). Use it once a video at most, not in every video.
 - coat: anticipation: a quick crouch just before every hop (automatic in kit.py; give the hop key a u of .2+ s into the shot so it shows).
+- ducks: Mum's habit: she sips tea through any disaster, unbothered (pose 'sip', in v_words.py). A running gag, not in every video.

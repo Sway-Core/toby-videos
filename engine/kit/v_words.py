@@ -25,6 +25,8 @@ def setup(g):
         elif pose=='hug': aL=aR=(-1.45,-.34+math.sin(t*2.5)*.04); torso=.16; head=.16; turn=0
         elif pose=='read': aL=aR=(-1.05,-.05); torso=.14; head=.22+math.sin(t*1.4)*.05; turn=math.sin(t*1.1)*.05
         elif pose=='give': aL=aR=(-1.35+math.sin(t*8)*.06,.04); torso=.06
+        if pose=='sip':   # Mum's habit: tea, whatever is happening; the mug comes up every few seconds
+            up=min(1,max(0,(math.sin(t*2.1)-.2)*2.2)); aL=(.02,.05); aR=(-.95-.82*up,-.04); head=-.12*up; turn=0
         if pose=='idle': sw=math.sin(t*1.7+ph); aL=(sw*.09,.05+abs(sw)*.03); aR=(-sw*.09,.05+abs(sw)*.03)
         if pose=='talk': head+=abs(math.sin(t*5.5))*.08; bob+=abs(math.sin(t*5.5))*.018; aL=(-.45+math.sin(t*4+1)*.35,.16)
         if pose=='point': aR=(-1.5+math.sin(t*7)*.14,.02); bob+=abs(math.sin(t*3.5))*.015
@@ -60,8 +62,11 @@ def setup(g):
             for i in (-1,1): m.box(B,(.08,.5,.016),(i*.14,.5,fz-.008),c['coat']*1.5,.004,rz(-i*.18))
         for i in (-1,1): m.box(B,(.17,.07,.02),(i*.1,.73,fz),c.get('collar',M(245,240,232)),.01,rz(-i*.5))
         for side,(a,b) in ((-1,aL),(1,aR)):
-            A=xf(*B,(side*.49,.68,0),rz(side*b)@rx(-a))
+            A=xf(*B,(side*.49,.68,0),(ry(.72*min(1,max(0,(math.sin(t*2.1)-.2)*2.2))) if pose=='sip' and side>0 else F.I3)@rz(side*b)@rx(-a))
             m.box(A,(.31,.42,.33),(0,-.14,0),c['coat'],.035); m.box(A,(.3,.36,.32),(0,-.52,0),F.SKIN,.035); m.box(A,(.318,.05,.338),(0,-.35,0),c['coat']*.8,.01)
+            if pose=='sip' and side>0:
+                m.box(A,(.25,.2,.25),(0,-.74,-.14),M(250,250,246),.06); m.box(A,(.2,.02,.2),(0,-.74,-.27),M(150,90,50),.008)
+                m.box(A,(.06,.12,.1),(.16,-.74,-.14),M(250,250,246),.02); m.box(A,(.255,.05,.255),(0,-.79,-.14),M(232,104,152),.01)
         dp,dpa=F.STARE.get(who,(0,0))   # deadpan: slow turn to camera, half-closed eyes, flat mouth
         Hd=xf(*B,(0,.77,0),ry((turn+F.GAZE.get(who,0))*(1-dp)+dpa*dp)@rx(torso*.8+head*(1-dp)))
         m.box(Hd,(.16,.08,.16),(0,.03,0),F.SKIN*.92,.03)
