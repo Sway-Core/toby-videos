@@ -25,6 +25,7 @@ def setup(g):
         elif pose=='hug': aL=aR=(-1.45,-.34+math.sin(t*2.5)*.04); torso=.16; head=.16; turn=0
         elif pose=='read': aL=aR=(-1.05,-.05); torso=.14; head=.22+math.sin(t*1.4)*.05; turn=math.sin(t*1.1)*.05
         elif pose=='give': aL=aR=(-1.35+math.sin(t*8)*.06,.04); torso=.06
+        if pose=='bench': legL=legR=1.5; aL=aR=(-.55,.04); bob*=.3   # sitting: give y=.70-.78*s for a seat .54 high
         if pose=='sip':   # Mum's habit: tea, whatever is happening; the mug comes up every few seconds
             up=min(1,max(0,(math.sin(t*2.1)-.2)*2.2)); aL=(.02,.05); aR=(-.95-.82*up,-.04); head=-.12*up; turn=0
         if pose=='idle': sw=math.sin(t*1.7+ph); aL=(sw*.09,.05+abs(sw)*.03); aR=(-sw*.09,.05+abs(sw)*.03)

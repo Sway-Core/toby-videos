@@ -34,6 +34,16 @@ def life(rgb):
         for i,d in enumerate((-.16,-.05,.09,.18)): c((.06,.18,.06),(cx+d+math.sin(t*9+i*1.6)*.04,.09,z),o*.85)
     return p
 
+def pigeon(c,x,z,t,rgb,y=0.0,ph=0.0,s=1.0,face=-1):
+    "recurring extra: a pigeon that bobs its head; face=-1 looks towards -x"
+    bob=max(0,math.sin(t*4.2+ph)); grey=rgb(132,136,152); pink=rgb(230,130,120)
+    def B(w,h,d,dx,dy,dz,col,e=0): c((w*s,h*s,d*s),(x+dx*s,y+dy*s,z+dz*s),col,e)
+    for q in (-.07,.07): B(.035,.12,.035,q,.06,0,pink)
+    B(.34,.22,.24,0,.22,0,grey); B(.16,.1,.16,-.2*face,.27,0,grey*.75)
+    hx,hy=face*(.15+.07*bob),.43-.05*bob
+    B(.1,.14,.12,face*.12,.34,0,rgb(90,150,130)); B(.16,.15,.15,hx,hy,-.02,grey*1.1)
+    B(.08,.04,.05,hx+face*.11,hy-.02,-.04,rgb(240,170,60)); B(.035,.04,.01,hx+face*.02,hy+.02,-.1,rgb(20,16,20))
+
 def _round(c,x,y,w,h,r):
     c.new_sub_path()
     for cx,cy,a in ((x+w-r,y+r,-1.5708),(x+w-r,y+h-r,0),(x+r,y+h-r,1.5708),(x+r,y+r,3.1416)): c.arc(cx,cy,r,a,a+1.5708)
