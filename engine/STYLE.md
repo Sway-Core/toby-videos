@@ -38,3 +38,4 @@ The user found the voices robotic. Never pitch-shift or heavily compress a voice
 - nugget: startled flinch, a quick stretch and hop on a shock (sh['flinch']=[(u,name)] in kit.py; opt-in).
 - muscles: sweat drop: a cartoon drop slides off the side of a nervous head (sh["sweat"]=[(u,name)] in kit.py; opt-in). Also noodle arms: CAST bulk<1 (v_words.py).
 - cone: mouth shapes: speech alternates wide, round "o" and flat "ee" mouths (automatic, v_words.py).
+- table: steam rising off hot food (look.steam). Follow-up to the chair videos (part 3).

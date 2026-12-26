@@ -112,3 +112,16 @@ def chat(items,top=350,title="THE FAMILY"):
             y+=H[kind]+14
         surf.flush()
     return over
+
+def steam(c,x,y,z,t,rgb,n=7,s=1.0):
+    "rising puffs off hot food"
+    for i in range(n):
+        p=(t*.6+i/n)%1; k_=(.04+.07*p)*s*(1-p*.5)
+        c((k_,k_,k_),(x+math.sin(i*2.1+t*2)*.12*s*(.4+p),y+p*.75*s,z),rgb(250,250,252),.55)
+
+def snooze(c,x,y,z,t,rgb,n=3):
+    "cartoon Z's floating off somebody who is bored or asleep"
+    for i in range(n):
+        p=(t*.55+i/n)%1; k_=.05+.07*p; zx,zy=x+p*.55+math.sin(p*6)*.05,y+p*.8; col=rgb(150,215,255)
+        c((k_*3,k_*.7,.03),(zx,zy+k_,z),col,.8); c((k_*3,k_*.7,.03),(zx,zy-k_,z),col,.8)
+        for d in (-1,0,1): c((k_,k_*.8,.03),(zx+d*k_*.8,zy+d*k_*.65,z),col,.8)
