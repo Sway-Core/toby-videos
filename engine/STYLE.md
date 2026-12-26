@@ -37,3 +37,4 @@ The user found the voices robotic. Never pitch-shift or heavily compress a voice
 - story02: sitting (pose 'bench' in v_words.py; y=.70-.78*s for a seat .54 high). New recurring extra: Gerald the pigeon (look.pigeon), Dad's "manager".
 - nugget: startled flinch, a quick stretch and hop on a shock (sh['flinch']=[(u,name)] in kit.py; opt-in).
 - muscles: sweat drop: a cartoon drop slides off the side of a nervous head (sh["sweat"]=[(u,name)] in kit.py; opt-in). Also noodle arms: CAST bulk<1 (v_words.py).
+- cone: mouth shapes: speech alternates wide, round "o" and flat "ee" mouths (automatic, v_words.py).

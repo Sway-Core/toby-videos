@@ -88,6 +88,11 @@ def setup(g):
             m.box(Hd,(.07,.035,.008),(side*.175,.25,f+.012),M(236,150,132),.014)
         op=F.TALK.get(who,0)
         if dp>.5 and op<=.05: m.box(Hd,(.13,.02,.012),(0,.18,f),ink,.008)
+        elif op>.05 and mood!='scared' and int(t*8.5+ph)%3==0:   # mouth shapes: a round "o" between the wide ones
+            h=.05+.09*op
+            m.box(Hd,(.075,h,.016),(0,.18,f),M(70,24,30),min(.036,h*.48)); m.box(Hd,(.045,h*.28,.008),(0,.18-h*.26,f-.009),M(225,100,105),.008)
+        elif op>.05 and mood!='scared' and int(t*8.5+ph)%3==1 and op<.55:   # flat wide "ee" with teeth
+            m.box(Hd,(.17,.052,.016),(0,.185,f),M(70,24,30),.022); m.box(Hd,(.14,.022,.008),(0,.196,f-.009),M(250,250,250),.004)
         elif op>.05 or (mood=='scared' and dp<=.5):
             h=.14 if mood=='scared' else .035+.11*op
             m.box(Hd,(.13,h,.016),(0,.19-h*.2,f),M(70,24,30),min(.05,h*.45)); m.box(Hd,(.08,h*.3,.008),(0,.19-h*.55,f-.009),M(225,100,105),.01); m.box(Hd,(.095,.022,.008),(0,.19+h*.2,f-.009),M(250,250,250),.004)
