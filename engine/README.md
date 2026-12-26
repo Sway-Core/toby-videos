@@ -71,9 +71,9 @@ TikTok, three videos of 24 Dec: 75-106 views, 1-3 likes, 6 shares on the chair v
   cannot read them); give every video one thing worth sending to a friend; do not read anything into one video under 48 h.
 
 ## Music (2026-12-26)
-The user asked to change the background music; story02 and nugget now use MUSIC='lofi' and MUSIC='sneaky' (under NAME in the
-video script; kit/style.py, score()). Not yet confirmed for later videos: without MUSIC a video keeps the old tune.
-After a music-only change, `kit.py <id> mix` reuses the rendered shots.
+The user asked to change the background music. MUSIC='lofi' or 'sneaky' (under NAME in the video script; kit/style.py, score());
+without MUSIC, style.py picks one of the two. Do not use the old tune. After a music-only change, `kit.py <id> mix` reuses
+rendered shots if they still exist.
 
 ## Retention check (2026-12-26, evening)
 Windsor gave one retention number: the first video (pilot) averaged 53% viewed with 715 views; target 80%+. Nothing newer yet.

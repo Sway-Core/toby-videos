@@ -123,7 +123,7 @@ def mix(g):
     def kick(): t=T(.22); return np.sin(2*np.pi*(50+70*np.exp(-t*35))*t)*np.exp(-t*16)*np.minimum(1,t*500)
     def hat(): t=T(.05); x=rng.standard_normal(len(t)); return (x-lp(x,2))*env(t,.003,90)
     def clk(): t=T(.14); x=rng.standard_normal(len(t)); return (lp(x,1)-lp(x,8))*env(t,.002,35)
-    style_=getattr(g['script'],'MUSIC',None)
+    style_=getattr(g['script'],'MUSIC',None) or ('lofi','sneaky')[sum(map(ord,g['script'].NAME))%2]   # never the old tune
     if style_: score(style_,N,SR,put,mus,wide,rng)
     else:
         for q in range(int(N/SR/beat)):
