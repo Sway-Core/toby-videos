@@ -59,3 +59,17 @@ One video a week is a deeper story, 60-90 s: setup, problem, twist, and a lesson
 It replaces one of that week's short videos; the 15-30 s rule does not apply to it. For teens and adults, not made for kids.
 Make it if queue.csv has no id starting "story" posted or scheduled in the current Saturday-to-Friday week; id storyNN.
 Title and caption as usual. The weekly review compares its average percentage viewed with the short ones.
+
+## Data check (2026-12-26)
+Channel, as far as the tools reported (they lag; Windsor quota was used up): YouTube 13 subscribers, 715 views reported (one day);
+TikTok, three videos of 24 Dec: 75-106 views, 1-3 likes, 6 shares on the chair video only. No retention or swipe data yet.
+- YouTube's own statements (via outlierkit.com quoting Todd Sherman 2023 and a Help post of 2026-10-01): a Short is tried on a
+  small seed audience and spreads if they watch; no ideal length, no magic daily count or posting time, hashtags optional;
+  original content is favoured over re-uploads.
+- TikTok signals as listed by Buffer (not official): watch time, shares, saves, comments, likes.
+- So: judge by viewed-vs-swiped and average viewed once available (ask the user for a YouTube Studio screenshot if the tools
+  cannot read them); give every video one thing worth sending to a friend; do not read anything into one video under 48 h.
+
+## Music (2026-12-26)
+The user asked to change the background music. Set MUSIC='sneaky' (comedy shorts) or MUSIC='lofi' (stories) under NAME in the
+video script (kit/style.py, score()). After a music-only change, `kit.py <id> mix` reuses the rendered shots.

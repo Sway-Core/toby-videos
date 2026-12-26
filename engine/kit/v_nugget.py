@@ -2,6 +2,7 @@
 from look import *
 import look
 NAME="I Ordered One Chicken Nugget"
+MUSIC="sneaky"
 def setup(g):
     globals().update(g)
     global SH

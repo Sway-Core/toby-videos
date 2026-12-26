@@ -36,6 +36,46 @@ def captions(surf,sh,sec,seg):
     if sh['pop']:
         k_=1+.5*max(0,1-sec/.14)
         _words(c,sh['pop'],250,sh['col'],138*k_,"Bangers",-.05,960)
+def score(kind,N,SR,put,mus,wide,rng):
+    "other beds, picked with MUSIC='lofi' or 'sneaky' in a video script"
+    def T(d): return np.arange(int(d*SR))/SR
+    hz=lambda m:440*2**((m-69)/12)
+    def lp(x,k): return np.convolve(x,np.ones(2*k)/(2*k),'same')
+    def fade(t,d,a): return np.minimum(1,t/a)*np.minimum(1,np.maximum(0,d-t)/.12)
+    def keys(m,d):   # soft electric piano
+        t=T(d); f=hz(m); trem=1+.12*np.sin(2*np.pi*4.5*t)
+        return (np.sin(2*np.pi*f*t+1.4*np.exp(-t*5)*np.sin(2*np.pi*f*t))+.2*np.sin(4*np.pi*f*t)*np.exp(-t*6))*np.exp(-t*1.6)*trem*fade(t,d,.012)
+    def bass(m,d): t=T(d); f=hz(m); return (np.sin(2*np.pi*f*t)+.3*np.sin(4*np.pi*f*t)*np.exp(-t*8))*np.exp(-t*3)*fade(t,d,.008)
+    def kick(): t=T(.25); return np.sin(2*np.pi*(48+50*np.exp(-t*30))*t)*np.exp(-t*14)*np.minimum(1,t*300)
+    def brush(): t=T(.18); x=rng.standard_normal(len(t)); return (lp(x,2)-lp(x,14))*np.minimum(1,t/.02)*np.exp(-t*20)
+    def tick(): t=T(.04); x=rng.standard_normal(len(t)); return (x-lp(x,2))*np.exp(-t*120)
+    def snap(): t=T(.09); x=rng.standard_normal(len(t)); return (lp(x,3)-lp(x,9))*np.exp(-t*60)
+    def wood(m): t=T(.3); f=hz(m); return (np.sin(2*np.pi*f*t)+.4*np.sin(2*np.pi*3.9*f*t)*np.exp(-t*30))*np.exp(-t*16)*np.minimum(1,t*400)
+    dur=N/SR
+    if kind=='lofi':   # slow warm chords, 76 bpm: Fmaj7, Em7, Dm7, Cmaj7
+        b=60/76; prog=((41,(57,60,64,65)),(40,(55,59,62,64)),(38,(53,57,60,62)),(36,(55,59,60,64)))
+        for bar in range(int(dur/(4*b))+1):
+            root,ch=prog[bar%4]; at=bar*4*b
+            for j,m in enumerate(ch):
+                put(wide[j%2],at+j*.022,keys(m,3.4*b),.034); put(wide[(j+1)%2],at+2.5*b+j*.015,keys(m,1.5*b),.016)
+            put(mus,at,bass(root,2*b),.11); put(mus,at+2.5*b,bass(root+7,1.4*b),.07)
+            for i in range(4):
+                put(mus,at+i*b,kick() if i%2==0 else brush(),.09 if i%2==0 else .05)
+                put(wide[i%2],at+(i+.5)*b+.03,tick(),.012)
+            if bar%2: 
+                for u,m in ((1,ch[-1]+12),(1.75,ch[-2]+12),(3,ch[1]+12)): put(wide[int(u>2)],at+u*b,keys(m,1.2*b),.018)
+    else:   # 'sneaky': walking bass, finger snaps and woodblock answers, 108 bpm, A minor
+        b=60/108; walk=(45,48,50,51, 52,51,50,48, 41,45,48,50, 40,44,47,44)
+        lick=(None,None,None,(76,0),None,(72,0),(74,.5),None)
+        for i in range(int(dur/b)+1):
+            at=i*b
+            put(mus,at,bass(walk[i%16],b*.9),.15)
+            if i%2: put(mus,at,snap(),.11)
+            put(wide[0],at+b*.66,tick(),.012)
+            n=lick[i%8]
+            if n: put(wide[i%2],at+n[1]*b,wood(n[0]),.05)
+            if i%16==14: put(wide[1],at,wood(69),.04); put(wide[0],at+b*.66,wood(68),.04)
+
 def mix(g):
     AU,FR,SH,START,SR0,FPS=(g[n] for n in ('AU','FR','SH','START','SR','FPS'))
     SR=48000
@@ -83,17 +123,20 @@ def mix(g):
     def kick(): t=T(.22); return np.sin(2*np.pi*(50+70*np.exp(-t*35))*t)*np.exp(-t*16)*np.minimum(1,t*500)
     def hat(): t=T(.05); x=rng.standard_normal(len(t)); return (x-lp(x,2))*env(t,.003,90)
     def clk(): t=T(.14); x=rng.standard_normal(len(t)); return (lp(x,1)-lp(x,8))*env(t,.002,35)
-    for q in range(int(N/SR/beat)):
-        at_=q*beat
-        if mel[q%16]:
-            m=mallet(mel[q%16]); put(wide[0],at_,m,.075); put(wide[1],at_+.008,m,.055); put(wide[1],at_,mallet(mel[q%16]+12,.3),.014)
-        if q%2==0: put(mus,at_,mallet(bass[(q//2)%8]-0,.5),.12); put(mus,at_,warm(bass[(q//2)%8]-12,.45),.035)
-        if q%8==0:
-            ch=(60,64,67) if (q//8)%4<2 else (59,62,67)
-            for j,m in enumerate(ch): put(wide[j%2],at_,warm(m,2.0),.010)
-        if q%4==0: put(mus,at_,kick(),.13)
-        if q%4==2: put(mus,at_,clk(),.06)
-        put(wide[q%2],at_+.125,hat(),.022)
+    style_=getattr(g['script'],'MUSIC',None)
+    if style_: score(style_,N,SR,put,mus,wide,rng)
+    else:
+        for q in range(int(N/SR/beat)):
+            at_=q*beat
+            if mel[q%16]:
+                m=mallet(mel[q%16]); put(wide[0],at_,m,.075); put(wide[1],at_+.008,m,.055); put(wide[1],at_,mallet(mel[q%16]+12,.3),.014)
+            if q%2==0: put(mus,at_,mallet(bass[(q//2)%8]-0,.5),.12); put(mus,at_,warm(bass[(q//2)%8]-12,.45),.035)
+            if q%8==0:
+                ch=(60,64,67) if (q//8)%4<2 else (59,62,67)
+                for j,m in enumerate(ch): put(wide[j%2],at_,warm(m,2.0),.010)
+            if q%4==0: put(mus,at_,kick(),.13)
+            if q%4==2: put(mus,at_,clk(),.06)
+            put(wide[q%2],at_+.125,hat(),.022)
     for d_,g_ in ((.093,.22),(.151,.15),(.227,.09)):   # small room echo
         k_=int(d_*SR); wide[0][k_:]+=wide[1][:-k_].copy()*g_; wide[1][k_:]+=wide[0][:-k_].copy()*g_
     # sound effects

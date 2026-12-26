@@ -3,6 +3,7 @@ from look import *
 import look
 from common import both
 NAME="My Dad Goes To A Job That Doesn't Exist"
+MUSIC="lofi"
 def setup(g):
     globals().update(g)
     global SH
