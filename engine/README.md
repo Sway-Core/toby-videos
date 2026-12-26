@@ -71,5 +71,6 @@ TikTok, three videos of 24 Dec: 75-106 views, 1-3 likes, 6 shares on the chair v
   cannot read them); give every video one thing worth sending to a friend; do not read anything into one video under 48 h.
 
 ## Music (2026-12-26)
-The user asked to change the background music. Set MUSIC='sneaky' (comedy shorts) or MUSIC='lofi' (stories) under NAME in the
-video script (kit/style.py, score()). After a music-only change, `kit.py <id> mix` reuses the rendered shots.
+The user asked to change the background music; story02 and nugget now use MUSIC='lofi' and MUSIC='sneaky' (under NAME in the
+video script; kit/style.py, score()). Not yet confirmed for later videos: without MUSIC a video keeps the old tune.
+After a music-only change, `kit.py <id> mix` reuses the rendered shots.
