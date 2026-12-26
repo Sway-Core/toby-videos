@@ -35,3 +35,4 @@ The user found the voices robotic. Never pitch-shift or heavily compress a voice
 - coat: anticipation: a quick crouch just before every hop (automatic in kit.py; give the hop key a u of .2+ s into the shot so it shows).
 - ducks: Mum's habit: she sips tea through any disaster, unbothered (pose 'sip', in v_words.py). A running gag, not in every video.
 - story02: sitting (pose 'bench' in v_words.py; y=.70-.78*s for a seat .54 high). New recurring extra: Gerald the pigeon (look.pigeon), Dad's "manager".
+- nugget: startled flinch, a quick stretch and hop on a shock (sh['flinch']=[(u,name)] in kit.py; opt-in).

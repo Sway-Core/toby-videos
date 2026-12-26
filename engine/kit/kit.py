@@ -146,6 +146,9 @@ def render(i,kf,buf):
         for q_ in range(14):
             r=random.Random(q_+int(u_*100)); a_=q_*PI/7+r.random()*.4; d_=.2+(1-math.exp(-age*7))*(.45+r.random()*.3)
             parts.append((lx+math.cos(a_)*d_,ly+.06+age*.35*r.random(),lz+math.sin(a_)*d_*.6,.05+.07*r.random()+age*.12,.93,.9,.84,.75*(1-age/.5)))
+    for u_,who_ in sh.get('flinch',()):   # startle: a quick stretch and little jump, sh['flinch']=[(u, name)]
+        age=sec_-u_*n/FPS
+        if 0<=age<.4: F.SQUASH[who_]=-.24*math.sin(PI*age/.4)
     # anticipation: a quick crouch just before every hop takes off
     for name,keys in sh['act'].items():
         for a_,b_ in zip(keys,keys[1:]):
