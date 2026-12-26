@@ -39,3 +39,4 @@ The user found the voices robotic. Never pitch-shift or heavily compress a voice
 - muscles: sweat drop: a cartoon drop slides off the side of a nervous head (sh["sweat"]=[(u,name)] in kit.py; opt-in). Also noodle arms: CAST bulk<1 (v_words.py).
 - cone: mouth shapes: speech alternates wide, round "o" and flat "ee" mouths (automatic, v_words.py).
 - table: steam rising off hot food (look.steam). Follow-up to the chair videos (part 3).
+- signal: cartoon Z's off somebody bored (look.snooze). Follow-up to Dad WiFi (part 2).

@@ -74,3 +74,7 @@ TikTok, three videos of 24 Dec: 75-106 views, 1-3 likes, 6 shares on the chair v
 The user asked to change the background music; story02 and nugget now use MUSIC='lofi' and MUSIC='sneaky' (under NAME in the
 video script; kit/style.py, score()). Not yet confirmed for later videos: without MUSIC a video keeps the old tune.
 After a music-only change, `kit.py <id> mix` reuses the rendered shots.
+
+## Retention check (2026-12-26, evening)
+Windsor gave one retention number: the first video (pilot) averaged 53% viewed with 715 views; target 80%+. Nothing newer yet.
+Until more data: aim about 22 s, one short line per shot, action in every shot, last line runs into the first.
