@@ -178,6 +178,16 @@ def render(i,kf,buf):
                 parts.append((x+r.uniform(-.4,.4),.05+q*.3,z+r.uniform(-.3,.3),.02+.05*q,.9,.9,.95,.45*(1-q)))
         if name=='toby' and mood in('sad','scared'):
             q=(t*1.5)%1; parts.append((x+.3*s,(1.95-q*.5)*s+y-.45,z-.3,.035,.5,.8,1,1-q))
+    for u_,who_ in sh.get('sweat',()):   # cartoon sweat drop sliding off the side of the head, sh['sweat']=[(u, name)]
+        age=sec_-u_*n/FPS
+        if 0<=age<1.1 and who_ in pos:
+            x,y,z,s=pos[who_]; o=[]; k_=min(1,age*8); d=.2*sm(age/1.1)
+            for side,late in ((1,0),(-1,.18)):
+                if age<late: continue
+                hx,hy,hz=x+side*(.36+.1*k_)*s,y+(1.86-d-late*.3)*s,z-.34*s
+                for w_,dy in ((.04,.12),(.085,.065),(.13,0),(.1,-.055)): F.cube(o,(w_*s*k_*.75,.055*s*k_,.035),(hx,hy+dy*s*.75,hz),rgb(120,205,255),.45)
+                F.cube(o,(.03*s,.045*s,.02),(hx-.025*s,hy,hz-.03),rgb(255,255,255),1)
+            if o: m.chunks.append(np.concatenate(o))
     if sh.get('props'):
         o=[]; sh['props'](lambda size,p,col,e=0:F.cube(o,size,p,col,e),u,t,pos)
         if o: m.chunks.append(np.concatenate(o))

@@ -36,3 +36,4 @@ The user found the voices robotic. Never pitch-shift or heavily compress a voice
 - ducks: Mum's habit: she sips tea through any disaster, unbothered (pose 'sip', in v_words.py). A running gag, not in every video.
 - story02: sitting (pose 'bench' in v_words.py; y=.70-.78*s for a seat .54 high). New recurring extra: Gerald the pigeon (look.pigeon), Dad's "manager".
 - nugget: startled flinch, a quick stretch and hop on a shock (sh['flinch']=[(u,name)] in kit.py; opt-in).
+- muscles: sweat drop: a cartoon drop slides off the side of a nervous head (sh["sweat"]=[(u,name)] in kit.py; opt-in). Also noodle arms: CAST bulk<1 (v_words.py).

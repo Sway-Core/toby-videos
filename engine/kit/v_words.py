@@ -63,8 +63,9 @@ def setup(g):
             for i in (-1,1): m.box(B,(.08,.5,.016),(i*.14,.5,fz-.008),c['coat']*1.5,.004,rz(-i*.18))
         for i in (-1,1): m.box(B,(.17,.07,.02),(i*.1,.73,fz),c.get('collar',M(245,240,232)),.01,rz(-i*.5))
         for side,(a,b) in ((-1,aL),(1,aR)):
-            A=xf(*B,(side*.49,.68,0),(ry(.72*min(1,max(0,(math.sin(t*2.1)-.2)*2.2))) if pose=='sip' and side>0 else F.I3)@rz(side*b)@rx(-a))
-            m.box(A,(.31,.42,.33),(0,-.14,0),c['coat'],.035); m.box(A,(.3,.36,.32),(0,-.52,0),F.SKIN,.035); m.box(A,(.318,.05,.338),(0,-.35,0),c['coat']*.8,.01)
+            A=xf(*B,(side*(.33+.16*c.get('bulk',1)),.68,0),(ry(.72*min(1,max(0,(math.sin(t*2.1)-.2)*2.2))) if pose=='sip' and side>0 else F.I3)@rz(side*b)@rx(-a))
+            bk=c.get('bulk',1)   # arm thickness: <1 for noodle arms
+            m.box(A,(.31*bk,.42,.33*bk),(0,-.14,0),c['coat'],.035); m.box(A,(.3*bk,.36,.32*bk),(0,-.52,0),F.SKIN,.035); m.box(A,(.318*bk,.05,.338*bk),(0,-.35,0),c['coat']*.8,.01)
             if pose=='sip' and side>0:
                 m.box(A,(.25,.2,.25),(0,-.74,-.14),M(250,250,246),.06); m.box(A,(.2,.02,.2),(0,-.74,-.27),M(150,90,50),.008)
                 m.box(A,(.06,.12,.1),(.16,-.74,-.14),M(250,250,246),.02); m.box(A,(.255,.05,.255),(0,-.79,-.14),M(232,104,152),.01)
