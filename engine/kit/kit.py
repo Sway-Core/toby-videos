@@ -125,6 +125,10 @@ def render(i,kf,buf):
     sh=SH[i]; n=FR[i]; u=kf/max(1,n-1); t=float(START[i])+kf/FPS; sec=sec_=kf/FPS
     a=AU[i][0]; j=int(sec*SR); w=a[j:j+800]; F.TALK.clear()
     if sh['who']!='n': F.TALK[sh['who']]=0 if len(w)<10 else min(1,float(np.sqrt(np.mean(w**2)))*7)
+    F.BROW.clear()
+    if sh['who']!='n':   # eyebrows lift when the voice stresses a word
+        w_=a[max(0,j-1800):j+1800]
+        if len(w_)>10: F.BROW[sh['who']]=max(0,min(1,(float(np.sqrt(np.mean(w_**2)))/.09-1.0)*2.5))
     m=F.Mesh(); parts=[]; pos={}
     F.GAZE.clear(); look=sh.get('look') or (sh['who'] if sh['who']!='n' else None)
     if look in sh['act']:   # heads turn towards whoever is speaking (or sh['look'])
@@ -165,6 +169,12 @@ def render(i,kf,buf):
             x_,z_,_,yaw_,pose_,_=state(sh['act'][who_],u)
             rel=(math.atan2(-(ex_-x_),-(ez_-z_))-(yaw_-(1.05 if pose_=='sit' else 0))+PI)%(2*PI)-PI
             F.STARE[who_]=(w_,max(-1.1,min(1.1,rel)))
+    for u_,who_ in sh.get('double',()):   # cartoon double-take: look away, then snap back wide, sh['double']=[(u, name)]
+        age=sec_-u_*n/FPS
+        if 0<=age<.3: F.GAZE[who_]=F.GAZE.get(who_,0)-.8*math.sin(PI*age/.6)
+        elif .3<=age<1.0:
+            d_=age-.3; F.GAZE[who_]=F.GAZE.get(who_,0)*min(1,d_/.08)-.8*(1-min(1,d_/.07))+.22*math.sin(d_*28)*math.exp(-d_*9)
+            F.BROW[who_]=1; F.SQUASH[who_]=-.16*math.exp(-d_*7)
     for name,keys in sh['act'].items():
         x,z,y,yaw,pose,mood=state(keys,u); s=F.CAST[name]['s']
         if pose=='sit': yaw-=1.05

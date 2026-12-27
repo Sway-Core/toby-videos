@@ -96,8 +96,9 @@ def setup(g):
             else:
                 m.box(Hd,(.066,eh,.016),(ex,.36,f),ink,.031)
                 if not blink: m.box(Hd,(.022,.026,.008),(ex+.012,.385,f-.009),M(255,255,255),.008,emis=1)
+            up_=getattr(F,'BROW',{}).get(who,0)*(1-dp)*.055   # brows jump on stressed words
             br={'angry':.38,'scared':-.34,'sad':-.36,'smug':.22*side}.get(mood,0)
-            m.box(Hd,(.12,.024,.012),(ex,.465+((.028 if mood=='scared' else 0))*(1-dp)-.03*dp,f),c['hair']*.55,.008,rz(side*br*(1-dp)))
+            m.box(Hd,(.12,.024,.012),(ex,.465+((.028 if mood=='scared' else 0))*(1-dp)-.03*dp+up_,f),c['hair']*.55,.008,rz(side*br*(1-dp)))
             m.box(Hd,(.07,.035,.008),(side*.175,.25,f+.012),M(236,150,132),.014)
         op=F.TALK.get(who,0)
         if dp>.5 and op<=.05: m.box(Hd,(.13,.02,.012),(0,.18,f),ink,.008)

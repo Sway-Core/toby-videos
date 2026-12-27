@@ -40,3 +40,4 @@ The user found the voices robotic. Never pitch-shift or heavily compress a voice
 - cone: mouth shapes: speech alternates wide, round "o" and flat "ee" mouths (automatic, v_words.py).
 - table: steam rising off hot food (look.steam). Follow-up to the chair videos (part 3).
 - signal: cartoon Z's off somebody bored (look.snooze). Follow-up to Dad WiFi (part 2).
+- dentist: eyebrows react: the speaker's brows lift when the voice stresses a word (automatic, kit.py F.BROW + v_words.py). New set: inside a mouth (v_dentist.py).

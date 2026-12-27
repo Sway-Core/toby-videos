@@ -58,6 +58,7 @@ CAST={
 
 TALK={}
 SQUASH={}; STARE={}   # landing squash and deadpan stare per character, set each frame by kit.py
+BROW={}   # eyebrow lift per character (0..1), set by kit.py on stressed words
 GAZE={}   # extra head turn per character, set by kit.py so heads face the speaker
 def character(m,who,x,z,t,pose='skate',mood='ok',yaw=0,y=0,ph=0,scarf=True,pack=0,lean=0):
     c=CAST[who]; s=c['s']
