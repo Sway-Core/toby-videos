@@ -34,8 +34,8 @@ Read STYLE.md before making any video.
   are made (chair2, table), so judge them at 48 h before making more.
 - YouTube's inauthentic content policy names "characters repeatedly placed in the same situation with the same outcome"
   and templated storylines: change the situation, structure, set and ending, not only the object that misbehaves.
-- HARD RULE (user, 2026-12-28): never post several at once. Per platform, at most ONE video per posting slot (10:00, 14:00,
-  18:00, 22:00 Dubai), in every session, chat or scheduled task. Never clear a backlog in one go, even if a tool refused
+- HARD RULE (user, 2026-12-28): never post several at once. Per platform, at most ONE video per posting slot (14:00 and
+  22:00 Dubai, so 1-2 a day), in every session, chat or scheduled task. Never clear a backlog in one go, even if a tool refused
   earlier or posts immediately: leftovers wait for later slots.
 - YouTube confirmed a Shorts zero/low views bug on 2026-12-21. Before changing anything because one video has
   no views, check its age (48 h+) and YouTube's known-issue posts.
@@ -48,7 +48,7 @@ Read STYLE.md before making any video.
 - Pulling viewers in: title is a short curiosity line about the disaster (keep it honest); one easy question
   on screen near the end and as the first comment; winners become numbered parts with a cliffhanger.
   Only say "follow for part 2" when a part 2 will be made.
-- Posting slots from 2026-12-25 (Asia/Dubai): 10:00, 14:00, 18:00, 22:00 (4 a day).
+- Posting slots from 2026-12-28 (user, Asia/Dubai): 14:00 and 22:00 only (at most 2 a day per platform).
 
 ### What the numbers show (weekly review, 2026-12-27; most videos under 48 h old, so treat as early)
 - YouTube: 24 subscribers, about 21,000 views summed over 19 public videos. Most Shorts sit at 800-1,400 views
