@@ -29,6 +29,9 @@ def setup(g):
         if pose=='sip':   # Mum's habit: tea, whatever is happening; the mug comes up every few seconds
             up=min(1,max(0,(math.sin(t*2.1)-.2)*2.2)); aL=(.02,.05); aR=(-.95-.82*up,-.04); head=-.12*up; turn=0
         if pose=='idle': sw=math.sin(t*1.7+ph); aL=(sw*.09,.05+abs(sw)*.03); aR=(-sw*.09,.05+abs(sw)*.03)
+        if pose=='cough': q=max(0,math.sin(t*9))**2; aR=(-2.05,-.42); aL=(-.3,.12); head=.14+q*.22; torso=.08+q*.1
+        if pose=='hold': aL=aR=(-1.2,-.06); torso=.04
+        if pose=='phone': aR=(-1.45,-.3); aL=(-.1,.08); head+=.1
         if pose=='talk': head+=abs(math.sin(t*5.5))*.08; bob+=abs(math.sin(t*5.5))*.018; aL=(-.45+math.sin(t*4+1)*.35,.16)
         if pose=='point': aR=(-1.5+math.sin(t*7)*.14,.02); bob+=abs(math.sin(t*3.5))*.015
         if pose=='cheer': aL=(0,2.75+math.sin(t*11)*.25); aR=(0,2.75-math.sin(t*11)*.25)
@@ -66,17 +69,27 @@ def setup(g):
             A=xf(*B,(side*(.33+.16*c.get('bulk',1)),.68,0),(ry(.72*min(1,max(0,(math.sin(t*2.1)-.2)*2.2))) if pose=='sip' and side>0 else F.I3)@rz(side*b)@rx(-a))
             bk=c.get('bulk',1)   # arm thickness: <1 for noodle arms
             m.box(A,(.31*bk,.42,.33*bk),(0,-.14,0),c['coat'],.035); m.box(A,(.3*bk,.36,.32*bk),(0,-.52,0),F.SKIN,.035); m.box(A,(.318*bk,.05,.338*bk),(0,-.35,0),c['coat']*.8,.01)
+            if c.get('toon'):   # thumb and three fingers
+                m.box(A,(.09,.13,.1),(-side*.17*bk,-.6,-.1),F.SKIN,.04,rz(-side*.5))
+                for q_ in (-1,0,1): m.box(A,(.082*bk,.12,.19*bk),(q_*.095*bk,-.73,-.02),F.SKIN,.04,rx(-.12))
             if pose=='sip' and side>0:
                 m.box(A,(.25,.2,.25),(0,-.74,-.14),M(250,250,246),.06); m.box(A,(.2,.02,.2),(0,-.74,-.27),M(150,90,50),.008)
                 m.box(A,(.06,.12,.1),(.16,-.74,-.14),M(250,250,246),.02); m.box(A,(.255,.05,.255),(0,-.79,-.14),M(232,104,152),.01)
         dp,dpa=F.STARE.get(who,(0,0))   # deadpan: slow turn to camera, half-closed eyes, flat mouth
-        Hd=xf(*B,(0,.77,0),ry((turn+F.GAZE.get(who,0))*(1-dp)+dpa*dp)@rx(torso*.8+head*(1-dp)))
+        Hd=xf(*B,(0,.77,0),ry((turn+F.GAZE.get(who,0))*(1-dp)+dpa*dp)@rx(torso*.8+head*(1-dp)),c.get('head',1.0))
         m.box(Hd,(.16,.08,.16),(0,.03,0),F.SKIN*.92,.03)
         m.box(Hd,(.55,.53,.50),(0,.325,0),F.SKIN,.19)
         f=-.252; ink=M(28,20,22); blink=(t*.8+ph*.37)%2.9<.11 or pose=='bed'
         for side in (-1,1):
             ex=side*.105; eh=.022 if blink else (.125 if mood=='scared' else .105)
-            if dp>.5:
+            if c.get('toon') and dp<=.5 and not blink and mood!='happy':   # big shiny eyes
+                big=1.25 if mood=='scared' else 1.0; low=.82 if mood in('smug','angry') else 1.0
+                m.box(Hd,(.128*big,.15*big*low,.014),(ex,.355,f+.004),M(255,255,255),.06)
+                m.box(Hd,(.092*big,.118*big*low,.012),(ex,.35,f-.006),c.get('iris',M(70,44,30)),.045)
+                m.box(Hd,(.05*big,.064*big*low,.01),(ex,.347,f-.012),ink,.024)
+                m.box(Hd,(.032,.034,.006),(ex+.02,.378,f-.019),M(255,255,255),.012,emis=1); m.box(Hd,(.015,.016,.006),(ex-.02,.325,f-.019),M(255,255,255),.006,emis=1)
+                m.box(Hd,(.14*big,.024,.012),(ex,.355+.078*big*low,f-.008),ink,.008)
+            elif dp>.5:
                 m.box(Hd,(.07,.04,.016),(ex,.345,f),ink,.012); m.box(Hd,(.11,.022,.014),(ex,.378,f-.004),F.SKIN*.72,.006)
             elif mood=='happy' and not blink:
                 for i,d in ((-1,-.014),(0,.012),(1,-.014)): m.box(Hd,(.034,.028,.012),(ex+i*.028,.36+d,f),ink,.012)

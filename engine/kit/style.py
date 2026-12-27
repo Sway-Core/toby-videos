@@ -64,6 +64,21 @@ def score(kind,N,SR,put,mus,wide,rng):
                 put(wide[i%2],at+(i+.5)*b+.03,tick(),.012)
             if bar%2: 
                 for u,m in ((1,ch[-1]+12),(1.75,ch[-2]+12),(3,ch[1]+12)): put(wide[int(u>2)],at+u*b,keys(m,1.2*b),.018)
+    elif kind=='sunny':   # bright marimba and plucks, 96 bpm, F major
+        b=60/96; prog=((46,(58,62,65,69)),(48,(60,64,67,72)),(45,(57,60,64,67)),(50,(57,62,65,69)))
+        def mar(m,d=.5): t=T(d); f=hz(m); return (np.sin(2*np.pi*f*t)+.35*np.sin(2*np.pi*3.98*f*t)*np.exp(-t*28))*np.exp(-t*8)*fade(t,d,.004)
+        def clap(): t=T(.12); x=rng.standard_normal(len(t)); return (lp(x,2)-lp(x,10))*np.exp(-t*34)*np.minimum(1,t/.004)
+        riff=((0,2,1,3,2,None,1,None),(3,None,2,1,None,2,0,None))
+        for bar in range(int(dur/(4*b))+1):
+            root,ch=prog[bar%4]; at=bar*4*b
+            for i,n in enumerate(riff[(bar//2)%2]):
+                if n is not None: put(wide[i%2],at+i*b/2,mar(ch[n]+12),.040)
+            for u,m in ((0,root),(1.5,root+12),(2,root+7),(3.5,root+12)): put(mus,at+u*b,bass(m,.8*b),.10)
+            for u in (.5,1.5,2.5,3.5):
+                for j,m in enumerate(ch[:3]): put(wide[j%2],at+u*b+j*.008,keys(m,.45*b),.016)
+            for i in range(4):
+                put(mus,at+i*b,kick() if i%2==0 else clap(),.10 if i%2==0 else .06)
+                for q in (0,.5): put(wide[i%2],at+(i+q)*b,tick(),.009)
     else:   # 'sneaky': walking bass, finger snaps and woodblock answers, 108 bpm, A minor
         b=60/108; walk=(45,48,50,51, 52,51,50,48, 41,45,48,50, 40,44,47,44)
         lick=(None,None,None,(76,0),None,(72,0),(74,.5),None)

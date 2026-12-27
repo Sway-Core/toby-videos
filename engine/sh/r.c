@@ -24,7 +24,7 @@ static float smooth(float a,float b,float x){float t=clampf((x-a)/(b-a),0,1);ret
 
 /* vertex: pos3 nrm3 col3 emis1 = 10 floats */
 static float zb[W*H],nb[W*H*3],ab[W*H*4],smap[SM*SM],rz[(W/2)*(H/2)],rc[(W/2)*(H/2)*3];
-static v3 E,R,U,Fw,L,Lr,Lu; static float FOC,CXo,CYo;
+static v3 E,R,U,Fw,L,Lr,Lu; static float FOC,CXo,CYo,SOFT;
 static float hsh(int x,int y){uint32_t h=(uint32_t)x*374761393u+(uint32_t)y*668265263u;h=(h^(h>>13))*1274126177u;return ((h^(h>>16))&0xffffff)/16777216.f;}
 static float noise(float x,float y){int i=floorf(x),j=floorf(y);float a=x-i,b=y-j;a=a*a*(3-2*a);b=b*b*(3-2*b);
   float p=hsh(i,j),q=hsh(i+1,j),r=hsh(i,j+1),s=hsh(i+1,j+1);return p+(q-p)*a+(r-p)*b+(p-q-r+s)*a*b;}
@@ -72,6 +72,8 @@ static void draw(const float*v,int nt,int mode,int ylo,int yhi){
 }
 static float shadow(v3 p){v3 q=p;q.z-=4;float x=SM/2+dot(q,Lr)*SM/30,y=SM/2+dot(q,Lu)*SM/30,d=dot(q,L)+100;
   if(x<3||y<3||x>SM-4||y>SM-4)return 1;float s=0;
+  if(SOFT>.5f){if(x<12||y<12||x>SM-13||y>SM-13)return 1;
+    for(int j=-9;j<=9;j+=3)for(int i=-9;i<=9;i+=3)s+=smap[((int)(y+j))*SM+(int)(x+i)]>d+.11f?0:1;return .38f+.62f*s/49;}
   for(int j=-2;j<=2;j+=2)for(int i=-2;i<=2;i+=2)s+=smap[((int)(y+j))*SM+(int)(x+i)]>d+.06f?0:1;return s/9;}
 
 /* P: 0 eye,3 at,6 fov focal(px at out res),7 sunx 8 suny 9 sunz, 10 suncol, 13 skytop, 16 skylow, 19 amb, 22 fogcol,
@@ -169,7 +171,8 @@ static void blur(float*b,int w,int h,int r){
 /* particles: n x (x,y,z,size,r,g,b,alpha) */
 void render(const float*P,const float*v,int nt,const float*part,int np,uint8_t*out){
   E=g3(P,0);v3 at=g3(P,3);Fw=nrm(sub(at,E));R=nrm(crs(V(0,1,0),Fw));U=crs(Fw,R);
-  FOC=P[6]*SS;CXo=W/2;CYo=H*.46f;
+  FOC=P[6]*SS;CXo=W/2;CYo=H*.46f;SOFT=P[40];
+  if(P[41]!=0){v3 r0=R,u0=U;float cr=cosf(P[41]),sr=sinf(P[41]);R=add(mul(r0,cr),mul(u0,sr));U=sub(mul(u0,cr),mul(r0,sr));}
   L=nrm(g3(P,7));Lr=nrm(crs(V(0,1,0),L));Lu=crs(L,Lr);
   memset(zb,0,sizeof zb);memset(rz,0,sizeof rz);memset(smap,0,sizeof smap);
   #pragma omp parallel for num_threads(2)
@@ -183,15 +186,15 @@ void render(const float*P,const float*v,int nt,const float*part,int np,uint8_t*o
     if(zo<1e8f&&zo<tg+.001f){
       v3 n=nrm(V(nb[k*3],nb[k*3+1],nb[k*3+2]));v3 p=add(E,mul(d,zo));v3 alb=V(ab[k*4],ab[k*4+1],ab[k*4+2]);
       if(ab[k*4+3]>.5f)col=mul(alb,1.25f);
-      else{float sh=shadow(add(p,mul(n,.04f)));float nl=clampf(dot(n,L),0,1);
+      else{float sh=shadow(add(p,mul(n,SOFT>.5f?.09f:.04f)));float nl=clampf(dot(n,L),0,1);
         float hemi=.75f+.25f*n.y;
         /* screen space occlusion */
         float occ=0;int rad=(int)(FOC*.09f/zo)+2;
         static const int of[8][2]={{1,0},{-1,0},{0,1},{0,-1},{1,1},{-1,1},{1,-1},{-1,-1}};
         for(int i=0;i<8;i++){int xx=x+of[i][0]*rad,yy=y+of[i][1]*rad;if(xx<0||yy<0||xx>=W||yy>=H)continue;float o=zb[yy*W+xx];if(o>0){float df=zo-1/o;if(df>.03f&&df<.5f)occ+=1;}}
-        float ao=(1-occ*.07f)*(.72f+.28f*smooth(0,.9f,p.y));
+        float ao=(1-occ*(SOFT>.5f?.035f:.07f))*(.72f+.28f*smooth(0,.9f,p.y));
         col=had(alb,add(mul(amb,hemi*ao),mul(sun,nl*sh*.95f)));
-        v3 hv=nrm(sub(L,vd));col=add(col,mul(sun,powf(fmaxf(0,dot(n,hv)),48)*sh*.18f));
+        v3 hv=nrm(sub(L,vd));col=add(col,mul(sun,powf(fmaxf(0,dot(n,hv)),48)*sh*(SOFT>.5f?.07f:.18f)));
         float rim=powf(1-clampf(-dot(n,vd),0,1),3);col=add(col,mul(g3(P,16),rim*.35f));
         col=add(col,mul(had(alb,V(.3f,.45f,.6f)),clampf(-n.y,0,1)*.25f));
       }

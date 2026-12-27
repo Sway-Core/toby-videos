@@ -104,7 +104,7 @@ def chat(items,top=350,title="THE FAMILY"):
                 bx=x+w-bw-24 if mine else x+24
                 bx+=(1-a)*(60 if mine else -60)
                 c.set_source_rgb(*((.86,.97,.8) if mine else (1,1,1))); _round(c,bx,y,bw,H[kind],22); c.fill()
-                c.set_source_rgb(*dict(Gran=(.45,.3,.75),Dad=(.15,.45,.8),Mum=(.8,.25,.5),Toby=(.2,.55,.2))[who]); c.set_font_size(30); c.move_to(bx+24,y+36); c.show_text(who)
+                c.set_source_rgb(*dict(Gran=(.45,.3,.75),Dad=(.15,.45,.8),Mum=(.8,.25,.5),Toby=(.2,.55,.2)).get(who,(.75,.35,.1))); c.set_font_size(30); c.move_to(bx+24,y+36); c.show_text(who)
                 if kind=='text': c.set_source_rgb(.08,.08,.1); c.set_font_size(42); c.move_to(bx+24,y+90); c.show_text(val)
                 elif kind=='thumb': _thumb(c,bx+70,y+48)
                 elif kind=='crisps': _crisps(c,bx+25,y+46)

@@ -371,7 +371,7 @@ def frame_render(sh,u,t,dur,buf):
     P=np.array([*eye,*at,foc,*lk['sun'],*lk['sc'],*lk['top'],*lk['low'],*lk['amb'],*lk['fog'],0,t,0,0,0,0,0,0,lk['aur'],lk['stars'],.22,math.dist(eye,at),0,0,3],np.float32)
     v=m.data(); pa=np.array(parts if parts else [(0,-9,0,.01,0,0,0,0)],np.float32)
     fp=lambda a:a.ctypes.data_as(ctypes.c_void_p)
-    lib.render(fp(P),fp(v),len(v)//3,fp(pa),len(pa),fp(buf))
+    P=np.concatenate([P[:40],np.zeros(2,np.float32)]).astype(np.float32); lib.render(fp(P),fp(v),len(v)//3,fp(pa),len(pa),fp(buf))
 
 def captions(surf,sh,k,seg):
     now=k/FPS; line,a0,a1=seg[0]

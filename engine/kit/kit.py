@@ -213,7 +213,7 @@ def render(i,kf,buf):
     else:
         m.chunks.append(F.STADIUM)
         lk=dict(sun=(-.45,.75,-.5),sc=(1.05,.9,.74),top=(.2,.4,.8),low=(1,.7,.5),amb=(.55,.52,.66),fog=(.7,.55,.6),aur=0,stars=0)
-    Pm=np.array([*eye,*at,foc,*lk['sun'],*lk['sc'],*lk['top'],*lk['low'],*lk['amb'],*lk['fog'],0,t,0,0,0,0,0,0,lk['aur'],lk['stars'],getattr(script,'VIG',.22),math.dist(eye,at)*getattr(script,'FOCUS',1),0,0,3],np.float32)
+    Pm=np.array([*eye,*at,foc,*lk['sun'],*lk['sc'],*lk['top'],*lk['low'],*lk['amb'],*lk['fog'],0,t,0,0,0,0,0,0,lk['aur'],lk['stars'],getattr(script,'VIG',.22),math.dist(eye,at)*getattr(script,'FOCUS',1),0,0,3,1 if getattr(script,'SOFT',False) else 0,getattr(script,'ROLL',0)],np.float32)
     vv=m.data(); pa=np.array(parts if parts else [(0,-9,0,.01,0,0,0,0)],np.float32)
     fp=lambda a:a.ctypes.data_as(F.ctypes.c_void_p)
     F.lib.render(fp(Pm),fp(vv),len(vv)//3,fp(pa),len(pa),fp(buf))
