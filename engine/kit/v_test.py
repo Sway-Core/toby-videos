@@ -79,3 +79,9 @@ def setup(g):
         g['script'].ROLL=dict(cu=.05,cul=-.06,med=-.025,low=.075,high=-.05,wide=.015)[kind]
         return base(kind,p,v)
     g['script'].camera=camera
+    for sh in SH:   # background life behind every shot
+        bg=toon.life(F,M,sh['set']); fg=sh.get('props')
+        def both(c,u,t,pos,bg=bg,fg=fg):
+            bg(c,u,t,pos)
+            if fg: fg(c,u,t,pos)
+        sh['props']=both
