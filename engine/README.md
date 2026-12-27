@@ -34,7 +34,9 @@ Read STYLE.md before making any video.
   are made (chair2, table), so judge them at 48 h before making more.
 - YouTube's inauthentic content policy names "characters repeatedly placed in the same situation with the same outcome"
   and templated storylines: change the situation, structure, set and ending, not only the object that misbehaves.
-- Keep posts hours apart; never put several into the same few minutes.
+- HARD RULE (user, 2026-12-28): never post several at once. Per platform, at most ONE video per posting slot (10:00, 14:00,
+  18:00, 22:00 Dubai), in every session, chat or scheduled task. Never clear a backlog in one go, even if a tool refused
+  earlier or posts immediately: leftovers wait for later slots.
 - YouTube confirmed a Shorts zero/low views bug on 2026-12-21. Before changing anything because one video has
   no views, check its age (48 h+) and YouTube's known-issue posts.
 - Weeks 1-4: rotate 5 story types and vary the hook: (1) something weird happens to Toby, (2) family,
