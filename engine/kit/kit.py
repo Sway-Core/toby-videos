@@ -223,14 +223,18 @@ def text(surf,txt,y,col,size,sc=1,rot=-.035):
     c.translate(540,y); c.rotate(rot); c.move_to(-e[2]/2-e[0],-e[3]/2-e[1]); c.text_path(txt); c.set_line_join(1); c.set_source_rgb(0,0,0); c.set_line_width(size*.25); c.stroke_preserve(); c.set_source_rgb(*col); c.fill(); surf.flush()
 def main():
     mode=sys.argv[2]
+    global W,H
+    if getattr(script,'HD',False):   # 1440x2560; overlays keep using 1080x1920 coordinates
+        W,H=1440,2560; F.lib=F.ctypes.CDLL(HERE+'/../sh/r_hd.so')
     buf=np.zeros((H,W,4),np.uint8); surf=cairo.ImageSurface.create_for_data(memoryview(buf.reshape(-1)),cairo.FORMAT_ARGB32,W,H)
+    surf.set_device_scale(W/1080,H/1920)
     RAW={}
     def fr(i,kf):
         hand=getattr(script,'HANDMADE',False)
-        key=(i,kf-kf%2)
+        half=kf if getattr(script,'TRUE60',False) else kf-kf%2; key=(i,half)
         if hand and RAW.get('key')==key: buf[:]=RAW['buf']   # 60 fps file, 30 fps animation: draw once
         else:
-            render(i,kf-kf%2 if hand else kf,buf)
+            render(i,half if hand else kf,buf)
             if hand: RAW.update(key=key,buf=buf.copy())
         if hand: script.grade(buf,i*997+kf//2)
         surf.mark_dirty(); sh=SH[i]; sec=kf/FPS

@@ -4,10 +4,18 @@
 #include <stdint.h>
 #include <omp.h>
 #define SS 1.25f
+#ifdef HD
+#define W 1800
+#define H 3200
+#define OW 1440
+#define OH 2560
+#else
 #define W 1350
 #define H 2400
 #define OW 1080
 #define OH 1920
+#endif
+#define RES (OH/1920.f)
 #define SM 2048
 typedef struct{float x,y,z;}v3;
 static v3 V(float x,float y,float z){v3 r={x,y,z};return r;}
@@ -171,7 +179,7 @@ static void blur(float*b,int w,int h,int r){
 /* particles: n x (x,y,z,size,r,g,b,alpha) */
 void render(const float*P,const float*v,int nt,const float*part,int np,uint8_t*out){
   E=g3(P,0);v3 at=g3(P,3);Fw=nrm(sub(at,E));R=nrm(crs(V(0,1,0),Fw));U=crs(Fw,R);
-  FOC=P[6]*SS;CXo=W/2;CYo=H*.46f;SOFT=P[40];
+  FOC=P[6]*SS*RES;CXo=W/2;CYo=H*.46f;SOFT=P[40];
   if(P[41]!=0){v3 r0=R,u0=U;float cr=cosf(P[41]),sr=sinf(P[41]);R=add(mul(r0,cr),mul(u0,sr));U=sub(mul(u0,cr),mul(r0,sr));}
   L=nrm(g3(P,7));Lr=nrm(crs(V(0,1,0),L));Lu=crs(L,Lr);
   memset(zb,0,sizeof zb);memset(rz,0,sizeof rz);memset(smap,0,sizeof smap);
@@ -211,7 +219,7 @@ void render(const float*P,const float*v,int nt,const float*part,int np,uint8_t*o
     for(int c=0;c<3;c++)half[(y*OW+x)*3+c]=s[c]/ws;}
   /* particles with depth */
   for(int i=0;i<np;i++){const float*p=part+i*8;v3 q=sub(V(p[0],p[1],p[2]),E);float z=dot(q,Fw);if(z<.4f)continue;
-    float sx=(CXo+FOC*dot(q,R)/z)/SS,sy=(CYo-FOC*dot(q,U)/z)/SS,r=P[6]*p[3]/z;if(r>26)r=26;if(r<.8f)r=.8f;
+    float sx=(CXo+FOC*dot(q,R)/z)/SS,sy=(CYo-FOC*dot(q,U)/z)/SS,r=P[6]*RES*p[3]/z;if(r>26*RES)r=26*RES;if(r<.8f)r=.8f;
     for(int y=sy-r;y<=sy+r;y++)for(int x=sx-r;x<=sx+r;x++){if(x<0||y<0||x>=OW||y>=OH)continue;float dx=(x-sx)/r,dy=(y-sy)/r,m=1-dx*dx-dy*dy;if(m<=0)continue;
       float o=zb[(int)(y*SS)*W+(int)(x*SS)];if(o>0&&1/o<z)continue;m=fminf(1,m*1.8f)*p[7];for(int c=0;c<3;c++)half[(y*OW+x)*3+c]+=(p[4+c]-half[(y*OW+x)*3+c])*m;}}
   int qw=OW/4,qh=OH/4;
@@ -219,7 +227,7 @@ void render(const float*P,const float*v,int nt,const float*part,int np,uint8_t*o
   for(int y=0;y<qh;y++)for(int x=0;x<qw;x++){float s[3]={0},g[3]={0};for(int j=0;j<4;j++)for(int i=0;i<4;i++){float*c=half+((y*4+j)*OW+x*4+i)*3;
         for(int k=0;k<3;k++){s[k]+=c[k]/16;g[k]+=fmaxf(0,c[k]-.82f)/16;}}
       for(int k=0;k<3;k++){q1[(y*qw+x)*3+k]=s[k];qg[(y*qw+x)*3+k]=g[k];}}
-  blur(q1,qw,qh,2);blur(qg,qw,qh,7);
+  blur(q1,qw,qh,(int)(2*RES+.5f));blur(qg,qw,qh,(int)(7*RES+.5f));
   float focus=P[36];
   #pragma omp parallel for
   for(int y=0;y<OH;y++)for(int x=0;x<OW;x++){

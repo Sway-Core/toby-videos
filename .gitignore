@@ -4,3 +4,4 @@ engine/sh/r.so
 engine/sh/tts/
 engine/kit/*/
 __pycache__/
+engine/sh/r_hd.so

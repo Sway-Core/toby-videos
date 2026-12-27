@@ -179,7 +179,14 @@ def mix(g):
     def cash(): t=T(1.0); return (np.sin(2*np.pi*2093*t)+np.sin(2*np.pi*2637*t))*env(t,.003,7)*(1+(t>.09))
     def scream(): t=T(1.2); return np.sin(2*np.pi*(900*t-200*t**2)+8*np.sin(2*np.pi*11*t))*np.minimum(1,t*30)*np.exp(-t*2.6)
     def riser(): t=T(1.4); return (np.sin(2*np.pi*(180*t+170*t**2))*.5+lp(rng.standard_normal(len(t)),5))*(t/1.4)**2.5*np.minimum(1,(1.4-t)*30)
-    fx=dict(boom=(thud,.55),thud=(thud,.4),gavel=(thud,.5),boing=(boing,.16),squeak=(squeak,.09),ding=(ding,.13),cash=(cash,.07),scream=(scream,.07),riser=(riser,.11))
+    def cough():   # two dry coughs: a sharp burst of air with a short voiced tail
+        o=np.zeros(int(.75*SR))
+        for at,a in ((0,1.0),(.3,.75)):
+            t=T(.24); x=band(rng.standard_normal(len(t)),3,26)*np.minimum(1,t/.006)*np.exp(-t*17)
+            x+=.22*np.sin(2*np.pi*np.cumsum(190-260*t)/SR)*np.minimum(1,t/.02)*np.exp(-t*16)
+            i0=int(at*SR); o[i0:i0+len(x)]+=x*a
+        return o
+    fx=dict(cough=(cough,.5),boom=(thud,.55),thud=(thud,.4),gavel=(thud,.5),boing=(boing,.16),squeak=(squeak,.09),ding=(ding,.13),cash=(cash,.07),scream=(scream,.07),riser=(riser,.11))
     for i,sh in enumerate(SH):
         if i: put(sfx,START[i]-.16,whoosh(),.22)
         for u0,_,_ in sh['cuts'][1:]: put(sfx,START[i]+u0*FR[i]/FPS-.14,whoosh(),.13)
@@ -194,9 +201,10 @@ def mix(g):
     sf.write('mix.wav',(voice[:,None]+bed).astype(np.float32),SR,subtype='FLOAT')
     m_=subprocess.run(['ffmpeg','-hide_banner','-i','mix.wav','-af','ebur128','-f','null','-'],capture_output=True,text=True).stderr
     gain=-14-float(re.findall(r'I:\s+(-?[\d.]+) LUFS',m_)[-1])   # one fixed gain, no pumping
+    hd_=getattr(g['script'],'HD',False)
     fc=f"[1:a]volume={gain:.2f}dB,alimiter=limit=0.84:level=false:attack=4:release=80[a];[0:v]unsharp=5:5:0.35:5:5:0.0[vv]"
     subprocess.run(['ffmpeg','-loglevel','error','-y','-f','concat','-safe','0','-i','list.txt','-i','mix.wav','-filter_complex',fc,
-      '-map','[vv]','-map','[a]','-c:v','libx264','-preset','slow','-crf','19','-maxrate','8M','-bufsize','16M','-profile:v','high','-level','4.2','-pix_fmt','yuv420p',
+      '-map','[vv]','-map','[a]','-c:v','libx264','-preset','slow','-crf','19','-maxrate','14M' if hd_ else '8M','-bufsize','28M' if hd_ else '16M','-profile:v','high','-level','5.2' if hd_ else '4.2','-pix_fmt','yuv420p',
       '-c:a','aac','-b:a','256k','-movflags','+faststart','-shortest','/home/claude/out/'+g['script'].NAME+'.mp4'],check=True)
     print('seconds',START[-1])
 FONT=dict(M="1000111011101011000110001",A="010101111101101",Y="101101010010010",O="111101101101111",R="110101110101101",

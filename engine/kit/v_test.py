@@ -3,6 +3,8 @@ from look import *
 import look, toon
 NAME="Test My Boss Is On My Sofa"
 MUSIC='sunny'
+HD=True
+TRUE60=True
 def setup(g):
     globals().update(g)
     global SH
@@ -10,8 +12,9 @@ def setup(g):
     M=rgb
     F.CAST['toby'].update(toon=True,head=1.24,glasses=False,pattern=None,s=.86)
     F.CAST['boss']=dict(F.CAST['dad'],coat=M(44,52,82),legs=M(40,40,52),hair=M(178,178,186),s=1.04,pattern='suit',shoe=M(24,22,28),head=1.14,glasses=True,neat=True)
-    for who,v,sp in (('n','am_puck',1.16),('toby','am_puck',1.14),('boss','bm_george',1.08)):
-        F.VOICES[who]=({v:1},sp,(1,1,1),1.0,'highpass=f=60')
+    warm='highpass=f=65,equalizer=f=180:t=q:w=1:g=2,equalizer=f=3200:t=q:w=1.2:g=1.5,equalizer=f=7500:t=q:w=1:g=-3,aecho=0.9:0.85:17|29:0.10|0.06'
+    for who,v,sp in (('n',{'am_michael':.6,'am_puck':.4},1.1),('toby',{'am_michael':.6,'am_puck':.4},1.13),('boss',{'bm_george':.65,'bm_fable':.35},1.03)):
+        F.VOICES[who]=(v,sp,(1,1,1),1.0,warm)
     def pot(c,pos,t):
         x,y,z,s=pos['boss']; yy=y+1.08*s
         c((.44,.3,.36),(x,yy,z-.78),M(214,62,52)); c((.48,.05,.4),(x,yy+.17,z-.78),M(236,92,76)); c((.12,.07,.12),(x,yy+.23,z-.78),M(40,32,34))
@@ -41,29 +44,29 @@ def setup(g):
     TY=.86
     def Q(who,line,cuts,act,set_='den',**kw): kw.setdefault('hold',.04); return S(who,line,cuts,act,kw.pop('pop',None),set=set_,**kw)
     SH=[
-     Q('n',"My boss is on my sofa.",[(0,'cu','boss'),(.5,'wide',(0,0,1.0,1))],
+     Q('n',"So... my boss is on my sofa.",[(0,'cu','boss'),(.5,'wide',(0,0,1.0,1))],
        dict(boss=seat(.55,'smug'),toby=still(-.95,.2,'reach','scared',yaw=-.7)),props=lambda c,u,t,pos:laptop(c,pos),fx=[(0,'boom')],sweat=[(.6,'toby')]),
-     Q('n',"And all I did was tell one lie.",[(0,'med','toby'),(.55,'cu','toby')],
+     Q('n',"And all I did, was tell one little lie.",[(0,'med','toby'),(.55,'cu','toby')],
        dict(toby=seat(-.3,'smug','phone',TY)),props=phone),
-     Q('n',"I texted him. Cant come in. I am very sick.",[(0,'high','toby')],
+     Q('n',"I texted him: can't come in today, I'm really sick.",[(0,'high','toby')],
        dict(toby=seat(-.3,'happy','phone',TY)),props=phone,over=look.chat([(0,'text','Toby',"can't come in"),(.4,'text','Toby',"i am VERY sick"),(.8,'text','Boss',"omw")],top=250,title="BOSS"),fx=[(.8,'ding')]),
-     Q('n',"Twenty minutes later, he was at my door.",[(0,'wide',(0,0,3.0,1)),(.55,'low','boss')],
+     Q('n',"Twenty minutes later... he's at my door.",[(0,'wide',(0,0,3.0,1)),(.55,'low','boss')],
        dict(boss=[k(0,0,6.0,'walk','happy'),k(.55,0,3.2,'hold','happy'),k(1,0,3.2,'hold','happy')]),set_='door',props=soup,fx=[(.55,'thud')]),
-     Q('boss',"Surprise! I made you soup.",[(0,'cu','boss'),(.55,'med','boss')],
+     Q('boss',"Surprise! I made you some soup!",[(0,'cu','boss'),(.55,'med','boss')],
        dict(boss=still(0,2.6,'hold','happy')),set_='door',props=soup,fx=[(.0,'ding')]),
-     Q('toby',"Oh. Wow. Thank you. Cough, cough.",[(0,'cul','toby'),(.55,'med','toby')],
-       dict(toby=[k(0,0,0,'idle','scared'),k(.55,0,0,'cough','sad'),k(1,0,0,'cough','sad')]),set_='door',sweat=[(.1,'toby')],fx=[(.6,'squeak')]),
-     Q('n',"Then he saw my games.",[(0,'high',(0,0,.2,.8)),(.5,'cu','boss')],
+     Q('toby',"Oh! Wow... thank you so much.",[(0,'cul','toby'),(.55,'med','toby')],
+       dict(toby=[k(0,0,0,'idle','scared'),k(.55,0,0,'cough','sad'),k(1,0,0,'cough','sad')]),set_='door',sweat=[(.1,'toby')],fx=[(.62,'cough')]),
+     Q('n',"And then... he saw my games.",[(0,'high',(0,0,.2,.8)),(.5,'cu','boss')],
        dict(boss=still(.85,.1,'point','angry',yaw=.5),toby=still(-1.0,.5,'idle','scared',yaw=-.5)),props=console,fx=[(.5,'riser')]),
-     Q('boss',"You look very busy, for a dying man.",[(0,'low','boss'),(.55,'cu','boss')],
+     Q('boss',"Hmm. You look very busy, for a dying man.",[(0,'low','boss'),(.55,'cu','boss')],
        dict(boss=still(0,0,'talk','smug')),fx=[(.55,'boom')]),
-     Q('boss',"No problem. I will work from here, until you are better.",[(0,'med','boss'),(.6,'wide',(0,0,1.0,1))],
+     Q('boss',"No problem. I'll just work from here, until you're better.",[(0,'med','boss'),(.6,'wide',(0,0,1.0,1))],
        dict(boss=seat(.4,'happy'),toby=still(-1.2,.2,'idle','scared',yaw=-.6)),props=lambda c,u,t,pos:laptop(c,pos),look='boss',fx=[(0,'thud')]),
-     Q('toby',"I'm better! Look at me! So much better!",[(0,'cu','toby'),(.55,'med','toby')],
+     Q('toby',"I'm better! Look at me, I'm so much better!",[(0,'cu','toby'),(.55,'med','toby')],
        dict(toby=[k(0,0,0,'cheer','scared'),k(.5,0,0,'cheer','happy',hop=.35),k(1,0,0,'cheer','happy')]),fx=[(.5,'boing')]),
-     Q('boss',"Too late. Now I have caught it.",[(0,'cul','boss'),(.6,'med','boss')],
-       dict(boss=[k(0,.2,1.35,'bench','sad',y=-.11),k(.6,.2,1.35,'cough','happy',y=-.11),k(1,.2,1.35,'cough','happy',y=-.11)]),props=tissues),
-     Q('n',"So be honest. Would you have let him in? Because now,",[(0,'wide',(0,0,1.0,1)),(.55,'cu','toby')],
+     Q('boss',"Ah... too late. I think I've caught it.",[(0,'cul','boss'),(.6,'med','boss')],
+       dict(boss=[k(0,.2,1.35,'bench','sad',y=-.11),k(.6,.2,1.35,'cough','happy',y=-.11),k(1,.2,1.35,'cough','happy',y=-.11)]),props=tissues,fx=[(.6,'cough')],hold=.5),
+     Q('n',"So, be honest. Would you have let him in? Because now...",[(0,'wide',(0,0,1.0,1)),(.55,'cu','toby')],
        dict(boss=seat(.55,'happy'),toby=still(-.95,.2,'idle','sad',yaw=-.6)),props=tissues,pop="WOULD YOU LET HIM IN?",col=(.4,1,.45),hold=0),
     ]
     for i,sh in enumerate(SH):
