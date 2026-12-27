@@ -142,6 +142,13 @@ def steam(c,x,y,z,t,rgb,n=7,s=1.0):
         p=(t*.6+i/n)%1; k_=(.04+.07*p)*s*(1-p*.5)
         c((k_,k_,k_),(x+math.sin(i*2.1+t*2)*.12*s*(.4+p),y+p*.75*s,z),rgb(250,250,252),.55)
 
+def clock(c,x,y,z,t,rgb,rate=1.0):
+    "a wall clock whose hands visibly go round"
+    ink=rgb(30,30,40); c((.86,.86,.05),(x,y,z),rgb(60,50,60)); c((.74,.74,.05),(x,y,z-.02),rgb(250,250,245),.15)
+    for dx,dy in ((0,.29),(0,-.29),(.29,0),(-.29,0)): c((.05,.05,.02),(x+dx,y+dy,z-.05),ink)
+    for a,ln,w in ((t*rate*6.0,.27,.04),(t*rate*.5,.18,.06)):
+        for i in range(1,7): c((w,w,.02),(x+math.sin(a)*ln*i/6,y+math.cos(a)*ln*i/6,z-.07),ink)
+
 def snooze(c,x,y,z,t,rgb,n=3):
     "cartoon Z's floating off somebody who is bored or asleep"
     for i in range(n):

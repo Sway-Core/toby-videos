@@ -80,6 +80,10 @@ def setup(g):
         Hd=xf(*B,(0,.77,0),ry((turn+F.GAZE.get(who,0))*(1-dp)+dpa*dp)@rx(torso*.8+head*(1-dp)),c.get('head',1.0))
         m.box(Hd,(.16,.08,.16),(0,.03,0),F.SKIN*.92,.03)
         m.box(Hd,(.55,.53,.50),(0,.325,0),F.SKIN,.19)
+        q=getattr(F,'EARS',{}).get(who,0)
+        for side in (-1,1) if q else ():
+            m.box(Hd,(.3*q,.44*q,.09),(side*(.27+.14*q),.36+.05*q,.02),F.SKIN,.08,rz(-side*.25))
+            m.box(Hd,(.16*q,.26*q,.02),(side*(.27+.15*q),.36+.05*q,-.035),M(236,140,130),.04,rz(-side*.25))
         f=-.252; ink=M(28,20,22); blink=(t*.8+ph*.37)%2.9<.11 or pose=='bed'
         blox=getattr(F,'BLOX',False)
         up_=getattr(F,'BROW',{}).get(who,0)*(1-dp)*.055

@@ -42,3 +42,5 @@ The user found the voices robotic. Never pitch-shift or heavily compress a voice
 - signal: cartoon Z's off somebody bored (look.snooze). Follow-up to Dad WiFi (part 2).
 - dentist: eyebrows react: the speaker's brows lift when the voice stresses a word (automatic, kit.py F.BROW + v_words.py). New set: inside a mouth (v_dentist.py).
 - mortgage: cartoon double-take, look away then snap back wide-eyed (sh['double']=[(u,name)] in kit.py; opt-in, once or twice a video at most). New recurring extra: the Accountant cat (look.cat), better with money than Toby.
+- crisps: ears that pop out and twitch when somebody hears something (sh['ears']=[(u,name)], kit.py + v_words.py; opt-in, Mum's gag).
+- balloon: wall clock with moving hands (look.clock) for school and work sets.
