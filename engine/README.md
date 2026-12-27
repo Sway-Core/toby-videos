@@ -30,8 +30,8 @@ Read STYLE.md before making any video.
 - Shot 1 shows the disaster itself, close up and already happening. Never open on Toby just standing or on setup.
 - Vary the set from video to video (not always the teal room) and keep the characters big in frame; few wide shots.
 - No "FOLLOW FOR MORE" card (leave nxt unset on the last shot): end on the line that loops.
-- Favour family problems. "Mum Thinks I'm A Chair" is the best so far (2026-12-25): make its follow-up next,
-  then follow-ups for Dad WiFi and Boss Grandma if their numbers hold up.
+- Favour family problems: they lead on both apps (see the numbers below). Chair is clearly the best; chair follow-ups
+  are made (chair2, table), so judge them at 48 h before making more.
 - YouTube's inauthentic content policy names "characters repeatedly placed in the same situation with the same outcome"
   and templated storylines: change the situation, structure, set and ending, not only the object that misbehaves.
 - Keep posts hours apart; never put several into the same few minutes.
@@ -47,6 +47,23 @@ Read STYLE.md before making any video.
   on screen near the end and as the first comment; winners become numbered parts with a cliffhanger.
   Only say "follow for part 2" when a part 2 will be made.
 - Posting slots from 2026-12-25 (Asia/Dubai): 10:00, 14:00, 18:00, 22:00 (4 a day).
+
+### What the numbers show (weekly review, 2026-12-27; most videos under 48 h old, so treat as early)
+- YouTube: 24 subscribers, about 21,000 views summed over 19 public videos. Most Shorts sit at 800-1,400 views
+  (the first test audience). Above that: Mum Thinks I'm A Chair 2,306 and My Dad Spent Every Word He Had 1,705.
+- TikTok: 12 followers, about 42,900 views on 16 videos, 33,663 of them the chair video (15 shares, 12 new followers).
+  The other videos got 8-3,939.
+- Story types: family with a close person behaving impossibly is strongest (chair, dad's words, grandma's group chat,
+  Dad WiFi). School and mystery are average so far; "something happens to Toby" is mixed.
+- Hook/title that worked: "My <family member> <impossible belief or act>". Keep the person in the title and on shot 1.
+- Average viewed on YouTube (only first videos reported): chair 71%, moon 56%, pilot 49%, swim part 2 45%.
+  None reach 80%. Chair falls to about 80% of starting viewers at a third of the way and 38% at the end.
+- TikTok share of video watched is far lower (chair 17%), but the 25-27 s videos hold most (volcano 48%, pillow 41%,
+  coat 37%) against 5-35% for longer ones. So: 22-27 s for normal videos, no 60 s+ stories on TikTok until one holds.
+- Put something worth sending to a friend in every video; chair is the only one with many shares.
+- Viewed vs swiped away: not available from the tools. Needs a YouTube Studio screenshot.
+- Uploads: post through Metricool. YouTube hit a daily upload quota twice (moon, chair2; both reposted fine), and the
+  free Windsor plan allows 1 YouTube upload a day.
 
 ## House style
 kit/style.py (60 fps, natural voices with a male narrator, new lettering, stereo mix) applies to every v_<id>.py that has no HANDMADE flag.
