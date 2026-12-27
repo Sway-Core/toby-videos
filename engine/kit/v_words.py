@@ -47,7 +47,7 @@ def setup(g):
         m.box(B,(.66,.76,.35),(0,.38,0),c['coat'],.035)
         m.box(B,(.665,.07,.355),(0,.02,0),c.get('belt',M(48,34,28)),.01)
         fz=-.178
-        kind=c.get('pattern')
+        kind=None if getattr(F,'BLOX',False) else c.get('pattern')   # blox: plain shirts
         if kind=='plaid':
             for i in (-.22,-.07,.08,.23): m.box(B,(.028,.68,.008),(i,.4,fz),M(236,208,160),.002)
             for j in (.16,.34,.52,.68): m.box(B,(.655,.028,.008),(0,j,fz-.003),M(96,34,40),.002)
@@ -56,6 +56,7 @@ def setup(g):
             for i in range(30):
                 px,py=r.uniform(-.29,.29),r.uniform(.07,.7); col=M(*r.choice([(250,130,165),(255,238,140),(250,250,250)]))
                 m.box(B,(.05,.05,.008),(px,py,fz),col,.012,rz(.8)); m.box(B,(.018,.018,.008),(px,py,fz-.005),M(255,190,40),.004)
+        elif getattr(F,'BLOX',False): pass
         elif kind=='knit':
             for j in range(8): m.box(B,(.655,.035,.008),(0,.1+j*.085,fz),c['coat']*1.18,.002)
         else:
@@ -80,7 +81,9 @@ def setup(g):
         m.box(Hd,(.16,.08,.16),(0,.03,0),F.SKIN*.92,.03)
         m.box(Hd,(.55,.53,.50),(0,.325,0),F.SKIN,.19)
         f=-.252; ink=M(28,20,22); blink=(t*.8+ph*.37)%2.9<.11 or pose=='bed'
-        for side in (-1,1):
+        blox=getattr(F,'BLOX',False)
+        up_=getattr(F,'BROW',{}).get(who,0)*(1-dp)*.055
+        for side in () if blox else (-1,1):
             ex=side*.105; eh=.022 if blink else (.125 if mood=='scared' else .105)
             if c.get('toon') and dp<=.5 and not blink and mood!='happy':   # big shiny eyes
                 big=1.25 if mood=='scared' else 1.0; low=.82 if mood in('smug','angry') else 1.0
@@ -101,6 +104,12 @@ def setup(g):
             m.box(Hd,(.12,.024,.012),(ex,.465+((.028 if mood=='scared' else 0))*(1-dp)-.03*dp+up_,f),c['hair']*.55,.008,rz(side*br*(1-dp)))
             m.box(Hd,(.07,.035,.008),(side*.175,.25,f+.012),M(236,150,132),.014)
         op=F.TALK.get(who,0)
+        if blox:   # flat decal face: tall black eyes, one-line mouth, brows only for a feeling
+            br={'angry':.45,'scared':-.4,'sad':-.4,'smug':.25}.get(mood,0)
+            for side in (-1,1):
+                ex=side*.11; eh=.02 if blink or dp>.5 else (.15 if mood=='scared' else .115)
+                m.box(Hd,(.07,eh,.014),(ex,.37,f),ink,.03 if eh>.05 else .008)
+                if br or up_: m.box(Hd,(.13,.028,.012),(ex,.48+up_,f),ink,.008,rz(side*br*(1-dp)))
         if dp>.5 and op<=.05: m.box(Hd,(.13,.02,.012),(0,.18,f),ink,.008)
         elif op>.05 and mood!='scared' and int(t*8.5+ph)%3==0:   # mouth shapes: a round "o" between the wide ones
             h=.05+.09*op
@@ -116,6 +125,7 @@ def setup(g):
                 m.box(Hd,(.036,.022,.012),(i*.027,.185+curve*(i*i)*.0052-curve*.02,f),ink,.009,rz(curve*i*.16))
         hr=c['hair']; r=random.Random(sum(map(ord,who)))
         long_=c.get('long'); curly=c.get('curly')
+        if blox: r.uniform=lambda a,b:(a+b)/2   # smooth hair, no random tufts
         m.box(Hd,(.58,.16,.54),(0,.585,.02),hr,.07); m.box(Hd,(.58,.40,.13),(0,.40,.235),hr,.05)
         for side in (-1,1): m.box(Hd,(.07,.24,.34),(side*.275,.45,.08),hr,.03)
         if curly:
@@ -124,7 +134,7 @@ def setup(g):
                 p=(math.cos(a)*rad,h,math.sin(a)*rad*.9+.04)
                 if p[2]<-.17 and h<.56: continue
                 m.box(Hd,(.15,.15,.15),p,hr*r.uniform(.92,1.08),.072)
-        else:
+        elif not blox:
             for i in range(30):
                 px,pz=r.uniform(-.25,.25),r.uniform(-.2,.26)
                 m.box(Hd,(r.uniform(.08,.13),r.uniform(.05,.08),r.uniform(.22,.34)),(px,.64+r.uniform(-.01,.05),pz),hr*r.uniform(.88,1.18),.028,ry(r.uniform(-.5,.5))@rx(r.uniform(-.45,.2))@rz(-px*1.2))
