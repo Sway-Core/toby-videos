@@ -57,9 +57,9 @@ Read STYLE.md before making any video.
   Dad WiFi). School and mystery are average so far; "something happens to Toby" is mixed.
 - Hook/title that worked: "My <family member> <impossible belief or act>". Keep the person in the title and on shot 1.
 - Average viewed on YouTube (only first videos reported): chair 71%, moon 56%, pilot 49%, swim part 2 45%.
-  None reach 80%. Chair falls to about 80% of starting viewers at a third of the way and 38% at the end.
-- TikTok share of video watched is far lower (chair 17%), but the 25-27 s videos hold most (volcano 48%, pillow 41%,
-  coat 37%) against 5-35% for longer ones. So: 22-27 s for normal videos, no 60 s+ stories on TikTok until one holds.
+  None reach 80%. Chair retention: 130 watching per 100 views at the start (replays), 80 at a third of the way, 38 at the end.
+- TikTok share of video watched is far lower (chair 17%). Videos under 30 s hold 15-48% (volcano 48%, pillow 41%,
+  coat 37%) against 5-35% for longer ones. So aim 22-27 s for normal videos; small samples, recheck next week.
 - Put something worth sending to a friend in every video; chair is the only one with many shares.
 - Viewed vs swiped away: not available from the tools. Needs a YouTube Studio screenshot.
 - Uploads: post through Metricool. YouTube hit a daily upload quota twice (moon, chair2; both reposted fine), and the
