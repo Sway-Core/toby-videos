@@ -41,3 +41,4 @@ The user found the voices robotic. Never pitch-shift or heavily compress a voice
 - table: steam rising off hot food (look.steam). Follow-up to the chair videos (part 3).
 - signal: cartoon Z's off somebody bored (look.snooze). Follow-up to Dad WiFi (part 2).
 - dentist: eyebrows react: the speaker's brows lift when the voice stresses a word (automatic, kit.py F.BROW + v_words.py). New set: inside a mouth (v_dentist.py).
+- mortgage: cartoon double-take, look away then snap back wide-eyed (sh['double']=[(u,name)] in kit.py; opt-in, once or twice a video at most). New recurring extra: the Accountant cat (look.cat), better with money than Toby.

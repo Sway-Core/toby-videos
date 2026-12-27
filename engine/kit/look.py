@@ -44,6 +44,29 @@ def pigeon(c,x,z,t,rgb,y=0.0,ph=0.0,s=1.0,face=-1):
     B(.1,.14,.12,face*.12,.34,0,rgb(90,150,130)); B(.16,.15,.15,hx,hy,-.02,grey*1.1)
     B(.08,.04,.05,hx+face*.11,hy-.02,-.04,rgb(240,170,60)); B(.035,.04,.01,hx+face*.02,hy+.02,-.1,rgb(20,16,20))
 
+def cat(c,x,y,z,t,rgb,s=1.0,talk=0.0,glasses=True,tie=True):
+    "recurring extra: an orange cat who is better with money than Toby; sits facing the camera"
+    o=rgb(240,156,60); d=rgb(196,112,36); w=rgb(252,244,230); ink=rgb(26,20,22)
+    def B(bw,bh,bd,dx,dy,dz,col,e=0): c((bw*s,bh*s,bd*s),(x+dx*s,y+dy*s,z+dz*s),col,e)
+    B(.62,.6,.5,0,.3,0,o); B(.34,.42,.04,0,.28,-.26,w)
+    for q in (-.19,.19): B(.18,.12,.24,q,.06,-.25,w)
+    for i in range(5): B(.14,.14,.14,.36+i*.07,.1+i*.13+math.sin(t*3+i*.6)*.025*i,.12,o if i<4 else w)   # tail
+    B(.7,.54,.48,0,.87,-.04,o)
+    for q in (-.23,.23): B(.17,.2,.14,q,1.2,-.02,o); B(.08,.11,.03,q,1.19,-.1,rgb(240,140,150))
+    for q in (-.1,0,.1): B(.045,.11,.02,q,1.08,-.29,d)
+    blink=(t*.7)%3.1<.12
+    for q in (-.16,.16):
+        B(.15,.025 if blink else .13,.02,q,.94,-.29,rgb(150,220,90),.3)
+        if not blink: B(.04,.11,.015,q,.94,-.305,ink)
+        if glasses:
+            for dx,dy,ww,hh in ((0,.095,.22,.022),(0,-.095,.22,.022),(-.11,0,.022,.2),(.11,0,.022,.2)): B(ww,hh,.02,q+dx,.94+dy,-.33,ink)
+    if glasses: B(.11,.022,.02,0,.97,-.33,ink)
+    B(.28,.17,.04,0,.76,-.29,w); B(.07,.045,.03,0,.81,-.32,rgb(235,110,130))
+    B(.09,.025+.1*talk,.02,0,.73-.04*talk,-.315,rgb(90,30,40))
+    for q in (-1,1):
+        for dy in (.79,.73): B(.2,.012,.01,q*.29,dy,-.31,w)
+    if tie: B(.12,.07,.03,0,.56,-.29,rgb(40,60,120)); B(.09,.3,.02,0,.39,-.3,rgb(60,90,180))
+
 def _round(c,x,y,w,h,r):
     c.new_sub_path()
     for cx,cy,a in ((x+w-r,y+r,-1.5708),(x+w-r,y+h-r,0),(x+r,y+h-r,1.5708),(x+r,y+r,3.1416)): c.arc(cx,cy,r,a,a+1.5708)
