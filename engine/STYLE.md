@@ -44,3 +44,4 @@ The user found the voices robotic. Never pitch-shift or heavily compress a voice
 - mortgage: cartoon double-take, look away then snap back wide-eyed (sh['double']=[(u,name)] in kit.py; opt-in, once or twice a video at most). New recurring extra: the Accountant cat (look.cat), better with money than Toby.
 - crisps: ears that pop out and twitch when somebody hears something (sh['ears']=[(u,name)], kit.py + v_words.py; opt-in, Mum's gag).
 - balloon: wall clock with moving hands (look.clock) for school and work sets.
+- mirror: side-eye: pupils slide across under a heavy lid (sh['sideeye']=[(u,name,-1 or 1)], kit.py + v_words.py; opt-in, best in a close shot).

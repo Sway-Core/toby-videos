@@ -98,6 +98,10 @@ def setup(g):
                 m.box(Hd,(.14*big,.024,.012),(ex,.355+.078*big*low,f-.008),ink,.008)
             elif dp>.5:
                 m.box(Hd,(.07,.04,.016),(ex,.345,f),ink,.012); m.box(Hd,(.11,.022,.014),(ex,.378,f-.004),F.SKIN*.72,.006)
+            elif getattr(F,'SIDE',{}).get(who,0):   # side-eye: pupils slide, heavy lid
+                g_=F.SIDE[who]
+                m.box(Hd,(.13,.09,.012),(ex,.36,f+.004),M(255,255,255),.03); m.box(Hd,(.06,.075,.016),(ex+g_*.038,.355,f-.004),ink,.028)
+                m.box(Hd,(.14,.028,.016),(ex,.4,f-.008),F.SKIN*.66,.008)
             elif mood=='happy' and not blink:
                 for i,d in ((-1,-.014),(0,.012),(1,-.014)): m.box(Hd,(.034,.028,.012),(ex+i*.028,.36+d,f),ink,.012)
             else:
