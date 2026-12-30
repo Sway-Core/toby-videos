@@ -45,3 +45,4 @@ The user found the voices robotic. Never pitch-shift or heavily compress a voice
 - crisps: ears that pop out and twitch when somebody hears something (sh['ears']=[(u,name)], kit.py + v_words.py; opt-in, Mum's gag).
 - balloon: wall clock with moving hands (look.clock) for school and work sets.
 - mirror: side-eye: pupils slide across under a heavy lid (sh['sideeye']=[(u,name,-1 or 1)], kit.py + v_words.py; opt-in, best in a close shot).
+- undo: Toby's catchphrase "Probably fine." said flat, straight to camera, over something that clearly isn't. Use now and then, not in every video.
