@@ -155,3 +155,12 @@ def snooze(c,x,y,z,t,rgb,n=3):
         p=(t*.55+i/n)%1; k_=.05+.07*p; zx,zy=x+p*.55+math.sin(p*6)*.05,y+p*.8; col=rgb(150,215,255)
         c((k_*3,k_*.7,.03),(zx,zy+k_,z),col,.8); c((k_*3,k_*.7,.03),(zx,zy-k_,z),col,.8)
         for d in (-1,0,1): c((k_,k_*.8,.03),(zx+d*k_*.8,zy+d*k_*.65,z),col,.8)
+
+def fireworks(c,t,rgb,n=4):
+    "bursts of sparks in the night sky that open, droop and fade"
+    cols=((255,80,110),(255,210,70),(90,220,255),(150,255,130))
+    for i in range(n):
+        p=(t*.55+i/n)%1; R=.2+1.5*p**.5; x,y=-2.1+(i*1.45)%4.4,3.0+(i%2)*.8-p*p*.5
+        for j in range(16):
+            a=j*.3927+i; k_=.11*(1-p)+.02
+            c((k_,k_,k_),(x+math.cos(a)*R,y+math.sin(a)*R,5.0),rgb(*cols[i%4]),1)
