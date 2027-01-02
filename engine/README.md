@@ -97,3 +97,5 @@ rendered shots if they still exist.
 ## Retention check (2026-12-26, evening)
 Windsor gave one retention number: the first video (pilot) averaged 53% viewed with 715 views; target 80%+. Nothing newer yet.
 Until more data: aim about 22 s, one short line per shot, action in every shot, last line runs into the first.
+
+Fonts: scheduled runs cannot read github.com/google/fonts. Use `npm pack @fontsource/luckiest-guy @fontsource/bangers` and convert the latin woff2 files to ttf in ~/.fonts with fontTools (needs pip brotli).
