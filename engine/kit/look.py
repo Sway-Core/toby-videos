@@ -164,3 +164,10 @@ def fireworks(c,t,rgb,n=4):
         for j in range(16):
             a=j*.3927+i; k_=.11*(1-p)+.02
             c((k_,k_,k_),(x+math.cos(a)*R,y+math.sin(a)*R,5.0),rgb(*cols[i%4]),1)
+
+def feathers(c,x,y,z,t,rgb,n=9,col=(170,174,190)):
+    "loose feathers rocking as they drift down from around (x,y,z)"
+    for i in range(n):
+        p=(t*.35+i*.618)%1; fx=x+((i*.73)%1-.5)*1.6+math.sin(t*3+i)*.18*p; fy=y+.5-p*1.6
+        tilt=math.sin(t*3+i)*.05
+        for d in (-1,0,1): c((.07,.03 if d else .045,.02),(fx+d*.065,fy+d*tilt,z-((i*.31)%1)*.5),rgb(*col),.35)

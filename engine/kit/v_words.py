@@ -118,7 +118,10 @@ def setup(g):
                 ex=side*.11; eh=.02 if blink or dp>.5 else (.15 if mood=='scared' else .115)
                 m.box(Hd,(.07,eh,.014),(ex,.37,f),ink,.03 if eh>.05 else .008)
                 if br or up_: m.box(Hd,(.13,.028,.012),(ex,.48+up_,f),ink,.008,rz(side*br*(1-dp)))
-        if dp>.5 and op<=.05: m.box(Hd,(.13,.02,.012),(0,.18,f),ink,.008)
+        gp=getattr(F,'GASP',{}).get(who,0)
+        if gp:   # jaw drop
+            m.box(Hd,(.09+.04*gp,.21*gp,.016),(0,.19-.07*gp,f),M(70,24,30),min(.06,.1*gp)); m.box(Hd,(.08*gp,.05*gp,.008),(0,.19-.14*gp,f-.009),M(225,100,105),.012)
+        elif dp>.5 and op<=.05: m.box(Hd,(.13,.02,.012),(0,.18,f),ink,.008)
         elif op>.05 and mood!='scared' and int(t*8.5+ph)%3==0:   # mouth shapes: a round "o" between the wide ones
             h=.05+.09*op
             m.box(Hd,(.075,h,.016),(0,.18,f),M(70,24,30),min(.036,h*.48)); m.box(Hd,(.045,h*.28,.008),(0,.18-h*.26,f-.009),M(225,100,105),.008)

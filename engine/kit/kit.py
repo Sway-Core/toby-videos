@@ -158,6 +158,10 @@ def render(i,kf,buf):
     for u_,who_ in sh.get('ears',()):   # ears that grow and twitch when they hear something, sh['ears']=[(u, name)]
         age=sec_-u_*n/FPS
         if age>=0: ears[who_]=min(1,age*6)*(1+.22*math.sin(age*22)*math.exp(-age*3))
+    F.GASP={}
+    for u_,who_ in sh.get('gasp',()):   # jaw drops open and hangs for a second, sh['gasp']=[(u, name)]
+        age=sec_-u_*n/FPS
+        if 0<=age<1.2: F.GASP[who_]=min(1,age*9)
     for u_,who_ in sh.get('flinch',()):   # startle: a quick stretch and little jump, sh['flinch']=[(u, name)]
         age=sec_-u_*n/FPS
         if 0<=age<.4: F.SQUASH[who_]=-.24*math.sin(PI*age/.4)
