@@ -49,3 +49,4 @@ The user found the voices robotic. Never pitch-shift or heavily compress a voice
 
 - newyear: fireworks in a night sky (look.fireworks) and a New Year night street.
 - pigeon: jaw drop: the mouth falls open and hangs on a shock (sh['gasp']=[(u,name)], kit.py + v_words.py; opt-in). Loose feathers drifting off a bird (look.feathers). New set: an office.
+- telly: a live TV set: flickering static and a moving weather report behind whoever is inside (v_telly.py telly()). New set: a living room.
